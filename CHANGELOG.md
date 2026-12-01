@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A step that waits for a frame no longer misses it after a long run of traffic:** the buffer of the frames of a plan is cut when it holds more than 2000, and the position where a step had stopped looking was counted in the old buffer, so the frames that came right after the cut were never looked at and `expect_frame` (or a query waiting for its answer) could fail with a frame on the bus. Positions are now counted from the start of the run.
+
 - A test plan never sends the heater PID settings (0x1B9) or the bootloader frames 0x7E9-0x7EF, whatever `plan_dangerous_ids` says.
 
 - **The README says which identifiers a plan never sends and which it asks about:** it said both that bootloader and configuration frames are never sent and that the operator is asked before them.
