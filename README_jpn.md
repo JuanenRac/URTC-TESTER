@@ -37,7 +37,7 @@
 
 | | |
 |---|---|
-| バージョン | `0.5.9` |
+| バージョン | `0.6.0` |
 | 成熟度 | 機能する |
 | テスト | 1199 (`python -m pytest -q`) |
 | 技術 | Python / PySide6 / Qt Quick / live CAN bus diagnostics |
