@@ -275,6 +275,15 @@
       "code": 8,
       "ack": false,
       "data": "40FF08"
+    },
+    {
+      "name": "preheat_limit",
+      "id": 609,
+      "cmd": 1,
+      "tool": 9,
+      "code": 9,
+      "ack": false,
+      "data": "010909"
     }
   ],
   "can_replies_rejected": [
@@ -294,9 +303,9 @@
       "data": ""
     },
     {
-      "name": "reason 9, the first that does not exist",
+      "name": "reason 10, the first that does not exist",
       "id": 609,
-      "data": "010009"
+      "data": "01000A"
     },
     {
       "name": "reason 255, which the rack never sends",

@@ -16,7 +16,7 @@
     },
     "bus_scenario.py": {
       "from": "src/urtc_common/bus_scenario.py",
-      "sha256": "5121706c348576fd5ca4a48e03c1a102bf01e0e8aab6146f421cc8bebd9ac195"
+      "sha256": "f820da670425784cf3431763e313aa0a2d1802bc7c34177468d6373bcf6a8805"
     },
     "conformance.py": {
       "from": "src/urtc_common/conformance.py",
@@ -152,7 +152,7 @@
     },
     "protocol.py": {
       "from": "src/urtc_common/protocol.py",
-      "sha256": "2e71a42d158f2e05c2651644142d6e958b63ec25058d85a6668a4a114c454f93"
+      "sha256": "1323799bf692486490da0f49197a27c2a6199addf2a96f1cdcfe37a190c16127"
     },
     "quick_state.py": {
       "from": "src/urtc_common/quick_state.py",
@@ -160,7 +160,7 @@
     },
     "rack_sim.py": {
       "from": "src/urtc_common/rack_sim.py",
-      "sha256": "b90c845aefd7ca4bb1d6f4899c8cf7960dfe25a1c6686175c177de328983ba2f"
+      "sha256": "c4ce6d5cee0c6b17b771014f1fd4c46eaa98fed1bc7ec00a118313c50dea19c8"
     },
     "rack_status.py": {
       "from": "src/urtc_common/rack_status.py",
