@@ -344,3 +344,47 @@ def test_a_keepalive_outside_the_watchdog_window_or_not_a_number_is_refused(keep
 
 def test_a_keepalive_on_a_query_is_refused():
     assert any("not for a query" in p for p in tp.validate_plan(plan_of({"do": "send", "id": "0x110", "data": "", "keepalive_ms": 100})))
+
+
+# ---- the frames a step waits for when the buffer of the run is cut -----------------------------------------------------------
+class QueueBus:
+    """A transport that hands out the frames it was given, one per read, and then nothing."""
+
+    def __init__(self, frames) -> None:
+        self.frames = list(frames)
+
+    def read_frame(self, timeout):
+        return self.frames.pop(0) if self.frames else None
+
+    def send_frame(self, can_id, data) -> None:
+        pass
+
+
+def full_bus(frames_after):
+    """A bus whose buffer already holds 2000 frames of 0x100 with a value that is too low, followed by `frames_after` (the next read cuts the buffer)."""
+    clock = TickClock()
+    bus = tp.Bus(QueueBus(frames_after), [], clock, clock.sleep)
+    bus.buffer.extend((0x100, bytes([0])) for _ in range(2000))
+    return bus
+
+
+def test_a_frame_that_arrives_after_the_buffer_was_cut_is_still_found_by_expect_frame():
+    bus = full_bus([(0x100, bytes([0])), (0x100, bytes([100]))])  # the first one makes the buffer longer than 2000 and it is cut; the second one is the good one
+    step = {"do": "expect_frame", "id": "0x100", "within_ms": 500, "value": {"offset": 0, "width": 1, "min": 100}}
+    outcome, _message = tp._run_expect_frame(step, bus, {}, {}, False, None, False)
+    assert outcome == tp.PASS
+
+
+def test_a_frame_that_arrives_after_the_buffer_was_cut_is_still_found_by_wait_for():
+    bus = full_bus([(0x7F0, b""), (0x111, bytes([10]))])
+    assert bus.wait_for(0x111, 0.5) == bytes([10])
+    assert len(bus.buffer) < 2000 and bus.trimmed == 1000  # it was cut on the way
+
+
+def test_positions_survive_a_clear_and_a_cut():
+    bus = full_bus([(0x100, bytes([1]))])
+    start = bus.position()
+    assert bus._pump(bus.clock() + 1.0)
+    assert bus.since(start) == [(0x100, bytes([1]))]
+    bus.send(0x110, b"")  # a send clears the buffer; nothing before it is reported again
+    assert bus.since(start) == [] and bus.position() == 2001

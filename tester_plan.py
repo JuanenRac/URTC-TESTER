@@ -266,6 +266,7 @@ class Bus:
         self.sleep = sleep
         self.start = clock()
         self.buffer: list[tuple[int, bytes]] = []
+        self.trimmed = 0  # frames that left the front of the buffer so far: a position counted from the start of the run stays valid when the buffer is cut
         self.sent_beyond_queries = False
         # commands the firmware drops again if they are not repeated (the watchdog of a heater, a drill or a laser): id -> [data, period, next due]
         self.keepalive: dict[int, list] = {}
@@ -275,6 +276,7 @@ class Bus:
 
     def send(self, can_id: int, data: bytes = b"", clear: bool = True) -> None:
         if clear:
+            self.trimmed += len(self.buffer)
             self.buffer.clear()
         self.keepalive.pop(can_id, None)  # a new order for this identifier replaces the one that was being repeated
         self.trace.append(f"{self._stamp()} TX 0x{can_id:03X} {data.hex().upper()}")
@@ -309,20 +311,29 @@ class Bus:
         self.buffer.append((can_id, data))
         if len(self.buffer) > 2000:
             del self.buffer[:1000]
+            self.trimmed += 1000
         return True
+
+    def position(self) -> int:
+        """The place after the last frame held, counted from the start of the run (it does not move back when the buffer is cut)."""
+        return self.trimmed + len(self.buffer)
+
+    def since(self, position: int) -> list[tuple[int, bytes]]:
+        """The frames held that came after ``position`` (a value of ``position()``); the ones already cut away are gone."""
+        return self.buffer[max(0, position - self.trimmed):]
 
     def wait_for(self, can_id: int, timeout: float) -> bytes | None:
         deadline = self.clock() + timeout
-        scanned = 0
+        scanned = self.trimmed
         while True:
-            for index in range(scanned, len(self.buffer)):
-                if self.buffer[index][0] == can_id:
-                    return self.buffer[index][1]
-            scanned = len(self.buffer)
+            for frame_id, data in self.since(scanned):
+                if frame_id == can_id:
+                    return data
+            scanned = self.position()
             if not self._pump(deadline):
-                for index in range(scanned, len(self.buffer)):
-                    if self.buffer[index][0] == can_id:
-                        return self.buffer[index][1]
+                for frame_id, data in self.since(scanned):
+                    if frame_id == can_id:
+                        return data
                 return None
 
     def drain(self, seconds: float) -> None:
@@ -590,13 +601,12 @@ def _run_expect_frame(step, bus, state, plan, allow_actuation, confirm, listen_o
     can_id = _parse_id(step["id"])
     within = step.get("within_ms", DEFAULT_WITHIN_MS) / 1000.0
     deadline = bus.clock() + within
-    candidates_seen = 0
+    seen = bus.trimmed
     while True:
-        for _id, data in bus.frames(can_id)[candidates_seen:]:
-            candidates_seen += 1
-            problem = _frame_problem(step, data)
-            if problem is None:
+        for frame_id, data in bus.since(seen):
+            if frame_id == can_id and _frame_problem(step, data) is None:
                 return PASS, Msg("QT_PM_FRAME_OK", id=f"0x{can_id:03X}", data=data.hex().upper())
+        seen = bus.position()
         if bus.clock() >= deadline:
             break
         if not bus._pump(deadline):
