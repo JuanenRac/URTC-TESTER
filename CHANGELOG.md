@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The copy of the compatibility table is current again:** it lists the current versions of the gateway and the tester.
+
 - **The language files take the text of the new pre-heat reply reason:** the reply of a rack slot refused by the longest pre-heat has its text from the shared catalog, in the eight languages.
 
 ## [0.6.0] - Plans, traces and waiting steps that keep every frame
