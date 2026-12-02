@@ -402,6 +402,7 @@ class SimulatedRack:
 
     preheat_max_ms: int | None = PREHEAT_MAX_MS
     min_interval_ms: int = COMMAND_MIN_INTERVAL_MS  # the least time between two commands accepted for one tool; 0 = no limit
+    off_bypasses_limit: bool = True                 # True: an order of target 0 (heater off) is never held back and does not spend the interval (link_watchdog_set_off_bypasses_limit)
     reject_on_preheat_limit: bool = False           # True: a target refused by the longest pre-heat is answered "preheat_limit" (a refusal); False: as before, "applied"
     slots: list[Slot] = field(default_factory=lambda: [Slot() for _ in range(SLOTS)])
     last_rx_ms: int | None = None
@@ -554,9 +555,11 @@ class SimulatedRack:
         if prev is not None and (((seq - prev) & 0xFF) == 0 or ((seq - prev) & 0xFF) >= 128):
             return told(Reply("ack", "none", tool, None, "retransmission already applied"), "repeat")
         last = self.last_accept_ms.get(tool)
-        if self.min_interval_ms > 0 and last is not None and ((now_ms - last) & 0xFFFFFFFF) < self.min_interval_ms:
+        is_off_order = self.off_bypasses_limit and target == 0   # the order that switches a heater off never waits and does not count against the interval
+        if not is_off_order and self.min_interval_ms > 0 and last is not None and ((now_ms - last) & 0xFFFFFFFF) < self.min_interval_ms:
             return told(Reply("nack", "none", tool, None, "held: too soon after the previous command for this tool"), "held_rate")
-        self.last_accept_ms[tool] = now_ms
+        if not is_off_order:
+            self.last_accept_ms[tool] = now_ms
         self.last_seq[tool] = seq
         slot = self._find(tool)
         if slot is None:

@@ -160,7 +160,7 @@
     },
     "rack_sim.py": {
       "from": "src/urtc_common/rack_sim.py",
-      "sha256": "c4ce6d5cee0c6b17b771014f1fd4c46eaa98fed1bc7ec00a118313c50dea19c8"
+      "sha256": "95d2daea16f1c4755fe963fc7295b58414cbae24da11762e9e7278df11c72419"
     },
     "rack_status.py": {
       "from": "src/urtc_common/rack_status.py",
