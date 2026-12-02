@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A faulty bus can only make a verdict worse, and the tests now say so:** under seeded bus scenarios (frames lost, repeated, reordered, delayed, cut short, a silent head, a refused command) the plan outcome, the steps and the exit status always agree, a plan that passed has the answers of the head in its log, and a plan that asks for a version the head does not have never passes. Simulation only; 61 more tests.
+
 - **The copy of the shared CAN code is current:** the follow-the-stop-frame module is the one of the shared repository again.
 
 - **Copies of the shared code are current:** The copy of the compatibility table in `docs/` is current again (shared code 0.3.2 for the web studio).
