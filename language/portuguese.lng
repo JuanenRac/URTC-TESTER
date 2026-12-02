@@ -456,6 +456,7 @@ LBL_RACK_REPLY_TOOL_INVALID=recusada: número de ferramenta inválido
 LBL_RACK_REPLY_NOT_HEATABLE=recusada: esta ferramenta não tem aquecedor
 LBL_RACK_REPLY_HELD_RATE=retida: demasiado cedo após o comando anterior, envie-o de novo mais tarde
 LBL_RACK_REPLY_UNKNOWN_COMMAND=recusada: o rack não conhece este comando
+LBL_RACK_REPLY_PREHEAT_LIMIT=recusada: o limite de pré-aquecimento desta ranhura foi atingido, envie 0 ou troque a ferramenta
 QT_THERMAL_VIEW=Vista térmica
 BTN_THERMAL_SIMULATED=Mostrar uma imagem simulada
 BTN_THERMAL_READ=Ler da placa

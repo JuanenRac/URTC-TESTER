@@ -455,6 +455,7 @@ LBL_RACK_REPLY_TOOL_INVALID=拒否：ツール番号が無効です
 LBL_RACK_REPLY_NOT_HEATABLE=拒否：このツールにはヒーターがありません
 LBL_RACK_REPLY_HELD_RATE=保留：前のコマンドから間隔が短すぎます。後で再送してください
 LBL_RACK_REPLY_UNKNOWN_COMMAND=拒否：ラックはこのコマンドを知りません
+LBL_RACK_REPLY_PREHEAT_LIMIT=拒否：このスロットの予熱上限に達しました。0を送るか工具を交換してください
 QT_THERMAL_VIEW=熱画像
 BTN_THERMAL_SIMULATED=模擬画像を表示
 BTN_THERMAL_READ=ボードから読む

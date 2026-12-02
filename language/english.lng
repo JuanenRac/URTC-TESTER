@@ -455,6 +455,7 @@ LBL_RACK_REPLY_TOOL_INVALID=refused: not a valid tool number
 LBL_RACK_REPLY_NOT_HEATABLE=refused: this tool has no heater
 LBL_RACK_REPLY_HELD_RATE=held: too soon after the previous command, send it again later
 LBL_RACK_REPLY_UNKNOWN_COMMAND=refused: the rack does not know this command
+LBL_RACK_REPLY_PREHEAT_LIMIT=refused: the pre-heat limit of this slot was reached, send 0 or swap the tool
 QT_THERMAL_VIEW=Thermal view
 BTN_THERMAL_SIMULATED=Show a simulated image
 BTN_THERMAL_READ=Read from the board

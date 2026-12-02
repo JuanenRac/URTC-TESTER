@@ -456,6 +456,7 @@ LBL_RACK_REPLY_TOOL_INVALID=abgelehnt: ungültige Werkzeugnummer
 LBL_RACK_REPLY_NOT_HEATABLE=abgelehnt: dieses Werkzeug hat keine Heizung
 LBL_RACK_REPLY_HELD_RATE=zurückgehalten: zu früh nach dem vorigen Befehl, später erneut senden
 LBL_RACK_REPLY_UNKNOWN_COMMAND=abgelehnt: das Rack kennt diesen Befehl nicht
+LBL_RACK_REPLY_PREHEAT_LIMIT=abgelehnt: das Vorheizlimit dieses Slots ist erreicht, 0 senden oder das Werkzeug wechseln
 QT_THERMAL_VIEW=Wärmebild
 BTN_THERMAL_SIMULATED=Simuliertes Bild zeigen
 BTN_THERMAL_READ=Von der Platine lesen
