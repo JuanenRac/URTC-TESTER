@@ -456,6 +456,7 @@ LBL_RACK_REPLY_TOOL_INVALID=rifiutata: numero utensile non valido
 LBL_RACK_REPLY_NOT_HEATABLE=rifiutata: questo utensile non ha un riscaldatore
 LBL_RACK_REPLY_HELD_RATE=trattenuta: troppo presto dopo il comando precedente, inviala di nuovo più tardi
 LBL_RACK_REPLY_UNKNOWN_COMMAND=rifiutata: il rack non conosce questo comando
+LBL_RACK_REPLY_PREHEAT_LIMIT=rifiutata: raggiunto il limite di preriscaldamento di questo slot, invia 0 o cambia l'utensile
 QT_THERMAL_VIEW=Vista termica
 BTN_THERMAL_SIMULATED=Mostra un'immagine simulata
 BTN_THERMAL_READ=Leggi dalla scheda

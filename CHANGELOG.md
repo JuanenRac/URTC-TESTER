@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+- **The language files take the text of the new pre-heat reply reason:** the reply of a rack slot refused by the longest pre-heat has its text from the shared catalog, in the eight languages.
+
 ## [0.6.0] - Plans, traces and waiting steps that keep every frame
 
 - **A step that waits for a frame no longer misses it after a long run of traffic:** the buffer of the frames of a plan is cut when it holds more than 2000, and the position where a step had stopped looking was counted in the old buffer, so the frames that came right after the cut were never looked at and `expect_frame` (or a query waiting for its answer) could fail with a frame on the bus. Positions are now counted from the start of the run.

@@ -456,6 +456,7 @@ LBL_RACK_REPLY_TOOL_INVALID=refusée : numéro d'outil invalide
 LBL_RACK_REPLY_NOT_HEATABLE=refusée : cet outil n'a pas de chauffage
 LBL_RACK_REPLY_HELD_RATE=retenue : trop tôt après la commande précédente, renvoyez-la plus tard
 LBL_RACK_REPLY_UNKNOWN_COMMAND=refusée : le rack ne connaît pas cette commande
+LBL_RACK_REPLY_PREHEAT_LIMIT=refusée : la limite de préchauffage de cet emplacement est atteinte, envoyez 0 ou changez l'outil
 QT_THERMAL_VIEW=Vue thermique
 BTN_THERMAL_SIMULATED=Afficher une image simulée
 BTN_THERMAL_READ=Lire depuis la carte
