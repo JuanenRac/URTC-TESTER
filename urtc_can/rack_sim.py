@@ -30,7 +30,7 @@ CMD_NACK = 0x82
 REPLY_PAYLOAD_LEN = 3
 REPLY_TOOL_NONE = 0xFF
 # The reason the rack tells the sender, in the order of rack_reply_code_t of the firmware (APPLIED and REPEAT are acknowledgements, the rest refusals).
-REPLY_CODES = ("applied", "repeat", "wrong_length", "tool_absent", "temp_out_of_range", "tool_invalid", "not_heatable", "held_rate", "unknown_command")
+REPLY_CODES = ("applied", "repeat", "wrong_length", "tool_absent", "temp_out_of_range", "tool_invalid", "not_heatable", "held_rate", "unknown_command", "preheat_limit")
 REPLY_ACKNOWLEDGEMENTS = ("applied", "repeat")
 # The status of a SET_PREHEAT check, as the reason the sender is told.
 STATUS_TO_REPLY = {"wrong_payload_len": "wrong_length", "tool_id_absent": "tool_absent", "temp_out_of_range": "temp_out_of_range",
@@ -402,6 +402,7 @@ class SimulatedRack:
 
     preheat_max_ms: int | None = PREHEAT_MAX_MS
     min_interval_ms: int = COMMAND_MIN_INTERVAL_MS  # the least time between two commands accepted for one tool; 0 = no limit
+    reject_on_preheat_limit: bool = False           # True: a target refused by the longest pre-heat is answered "preheat_limit" (a refusal); False: as before, "applied"
     slots: list[Slot] = field(default_factory=lambda: [Slot() for _ in range(SLOTS)])
     last_rx_ms: int | None = None
     last_seq: dict[int, int] = field(default_factory=dict)
@@ -564,6 +565,8 @@ class SimulatedRack:
             if target == 0:
                 self.expired.discard(slot)
             else:
+                if self.reject_on_preheat_limit:
+                    return told(Reply("nack", "none", tool, None, "pre-heat limit reached: send 0 or swap the tool"), "preheat_limit")
                 return told(Reply("ack", "none", tool, target, "pre-heat limit reached: send 0 or swap the tool"), "applied")
         if target > 0 and self.slots[slot].target_c == 0:
             self.started_ms[slot] = now_ms
