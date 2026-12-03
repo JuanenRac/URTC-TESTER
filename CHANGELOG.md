@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.6.1] - Current copies of the shared code, bus-fault verdict tests and the pre-heat reply text
+
 - **The copy of the shared rack model is current:** the simulated rack applies the order that switches a heater off (target 0) at once, even inside the interval between commands, like the rack firmware.
 
 - **The copy of the compatibility table is current again:** the copy in `docs/` follows the table of versions of the shared code, with the current version of the updater, the smart rack and the vision tool.
