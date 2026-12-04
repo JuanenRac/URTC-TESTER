@@ -120,7 +120,7 @@ def load_record(path: Path, log_directory: Path | None = None) -> ResultRecord:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         record = ResultRecord(**data)
-    except (OSError, ValueError, TypeError) as exc:
+    except (OSError, ValueError, TypeError, RecursionError) as exc:
         raise RecordError(f"cannot read the result record: {exc}") from exc
     if log_directory is not None:
         log = log_directory / record.log_file
