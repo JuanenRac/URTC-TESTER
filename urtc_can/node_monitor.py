@@ -43,8 +43,9 @@ def parse_nodes(text: str) -> set[int]:
     """The node addresses named in a filter text: tokens ``n5`` or ``N05`` (0 to 31), separated by spaces or commas. Anything else is ignored."""
     nodes: set[int] = set()
     for token in str(text).replace(",", " ").split():
-        if token[:1] in NODE_TOKEN_PREFIXES and token[1:].isdigit() and 0 <= int(token[1:]) <= p.MN_ADDRESS_MASK:
-            nodes.add(int(token[1:]))
+        digits = token[1:]
+        if token[:1] in NODE_TOKEN_PREFIXES and digits.isdecimal() and len(digits) <= 9 and 0 <= int(digits) <= p.MN_ADDRESS_MASK:
+            nodes.add(int(digits))
     return nodes
 
 

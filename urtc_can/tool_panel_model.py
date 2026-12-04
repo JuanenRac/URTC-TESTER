@@ -166,11 +166,12 @@ def clamp_control(control: Mapping, raw: Any) -> Any:
         sign = -1 if text.startswith("-") else 1
         digits = ""
         for ch in text.lstrip("+-"):
-            if not ch.isdigit():
+            if not ch.isdecimal():
                 break
             digits += ch
-        parsed = sign * int(digits) if digits else math.nan
-    n = parsed if math.isfinite(parsed) else control["min"]
+        # 20 digits are already past any range, and a very long run of them cannot be converted
+        parsed = sign * int(digits.lstrip("0")[:20] or "0") if digits else math.nan
+    n = parsed if isinstance(parsed, int) or math.isfinite(parsed) else control["min"]    # a whole number of any size is held to the range
     return max(control["min"], min(control["max"], n))
 
 
