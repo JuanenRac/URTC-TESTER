@@ -70,7 +70,7 @@ def load_config():
         with open(CONFIG_PATH, encoding="utf-8-sig") as f:
             data = json.load(f)
         return data if isinstance(data, dict) else {}
-    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+    except (OSError, ValueError, RecursionError):    # ValueError: not JSON, not UTF-8, or a number too long to read
         return {}
 
 
@@ -418,7 +418,7 @@ def _load_custom_id_names():
             except (ValueError, TypeError):
                 continue  # one bad entry doesn't invalidate the rest of the file
         return result
-    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+    except (OSError, ValueError, RecursionError):    # ValueError: not JSON, not UTF-8, or a number too long to read
         return {}
 
 

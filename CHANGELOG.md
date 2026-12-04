@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Damaged files no longer end in an unhandled error:** a `config.json` or a list of own identifier names with an enormous number or deep nesting is read as empty (the tool did not start with it), and a plan or a result record of that kind is refused with its message. Tests added.
+
 ## [0.6.1] - Current copies of the shared code, bus-fault verdict tests and the pre-heat reply text
 
 - **The copy of the shared rack model is current:** the simulated rack applies the order that switches a heater off (target 0) at once, even inside the interval between commands, like the rack firmware.

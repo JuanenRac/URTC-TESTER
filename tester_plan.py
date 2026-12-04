@@ -124,7 +124,7 @@ def load_plan(path: str | Path) -> dict:
     try:
         text = Path(path).read_text(encoding="utf-8-sig")   # an editor on Windows may add a byte-order mark
         plan = json.loads(text)
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError, RecursionError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:    # ValueError: not JSON, not UTF-8, or a number too long to read
         raise PlanError(f"cannot read the plan {path}: {exc}") from exc
     problems = validate_plan(plan)
     if problems:
