@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The copy of the shared code takes damaged files and odd values without a traceback:** a deeply nested file, a release listing whose assets are not a list, a digit such as a superscript or a very long number in the node filter or in a number field, an evidence record with a value of the wrong type or half of a Unicode pair, and a simulator configuration that is not an object are refused or skipped.
+
 - **Damaged files no longer end in an unhandled error:** a `config.json` or a list of own identifier names with an enormous number or deep nesting is read as empty (the tool did not start with it), and a plan or a result record of that kind is refused with its message. Tests added.
 
 ## [0.6.1] - Current copies of the shared code, bus-fault verdict tests and the pre-heat reply text
