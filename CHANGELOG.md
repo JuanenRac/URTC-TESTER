@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.6.2] - Current shared code and safer handling of damaged files
+
 - **Current copies of the compatibility table and of the release notes tool:** the notes of a release are now refused when the table names another version of this project than the one released.
 
 - **The shared stop-following rule names 0x002 for the silence announcement of the master**, the identifier the heads listen on, instead of 0x003. Refreshed copy only; nothing is sent by this tool.

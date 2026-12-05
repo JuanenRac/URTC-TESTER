@@ -37,7 +37,7 @@
 
 | | |
 |---|---|
-| Versão | `0.6.1` |
+| Versão | `0.6.2` |
 | Maturidade | Funcional |
 | Testes | 1242 (`python -m pytest -q`) |
 | Tecnologia | Python / PySide6 / Qt Quick / live CAN bus diagnostics |
