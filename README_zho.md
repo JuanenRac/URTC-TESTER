@@ -37,7 +37,7 @@
 
 | | |
 |---|---|
-| 版本 | `0.6.1` |
+| 版本 | `0.6.2` |
 | 成熟度 | 可用 |
 | 测试 | 1242 (`python -m pytest -q`) |
 | 技术栈 | Python / PySide6 / Qt Quick / live CAN bus diagnostics |
