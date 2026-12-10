@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The compatibility table names the shared code each program really runs:** the Shared
+
+code column of the copy in `docs/` now follows the copy of the protocol code of each project.
+
 - **The check that the copies of the shared code are current now runs in the CI:** it was skipped on every run because the shared repository was not checked out there. Every job that runs the tests fetches it first, and on a runner its absence is a failure.
 
 ## [0.6.2] - Current shared code and safer handling of damaged files
