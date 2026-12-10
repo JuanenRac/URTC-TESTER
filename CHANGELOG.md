@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Current copy of the compatibility table:** it names the shared code the firmware and the gateway now carry.
+
 - **Current copy of the shared protocol code:** it describes the signed downgrade order on `0x7FD` and the check of a thermal chunk on `0x254`/`0x255`. Nothing this program sends changes.
 
 - **The compatibility table names the shared code each program really runs:** the Shared
