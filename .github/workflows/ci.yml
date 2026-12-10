@@ -33,6 +33,8 @@ jobs:
         run: python -m mypy
       - name: Install Qt runtime libraries for the headless GUI tests
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
+      - name: Put the shared code next to this repository (the tests compare the copies with it)
+        run: git clone --quiet --depth 1 https://github.com/JuanenRac/URTC-COMMON.git ../URTC-COMMON
       - name: Run the tests (protocol encoders, safety paths and the Qt Quick deck, headless)
         env:
           QT_QPA_PLATFORM: offscreen
