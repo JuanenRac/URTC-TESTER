@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.6.3] - Current shared code, with its copies checked in the CI
+
+- **Current copies of the shared code:** they are those of version 0.3.6 of the shared code.
+
 - **Current copy of the compatibility table:** it names the shared code the firmware and the gateway now carry.
 
 - **Current copy of the shared protocol code:** it describes the signed downgrade order on `0x7FD` and the check of a thermal chunk on `0x254`/`0x255`. Nothing this program sends changes.
