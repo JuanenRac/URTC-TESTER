@@ -21,6 +21,7 @@ All notable changes to this project are documented here.
 code column of the copy in `docs/` now follows the copy of the protocol code of each project.
 
 - **The check that the copies of the shared code are current now runs in the CI:** it was skipped on every run because the shared repository was not checked out there. Every job that runs the tests fetches it first, and on a runner its absence is a failure.
+- **The tool profile of the crimping actuator labels the 10 A of the TMC5160A as a design aim**, not as a measured rating (copy of the shared tool table).
 
 ## [0.6.2] - Current shared code and safer handling of damaged files
 
