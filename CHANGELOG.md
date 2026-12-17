@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The lock of the shared development tools follows URTC-DEVTOOLS 0.1.1:** `tools/devtools.lock.json` names the new version and no longer lists `dashboard-dispatch.yml`, which is not a shared file any more.
+
+- **The copy of the compatibility table is current:** `docs/COMPATIBILITY.md` (and `compat.json` where the repository carries it) is refreshed from URTC-COMMON, so it lists the present versions of the tools.
+
 ## [0.6.4] - No scheduled triggers and a lock file free of local folder paths
 
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
