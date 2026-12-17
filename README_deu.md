@@ -37,7 +37,7 @@
 
 | | |
 |---|---|
-| Version | `0.6.3` |
+| Version | `0.6.4` |
 | Reifegrad | Funktionsfähig |
 | Tests | 1244 (`python -m pytest -q`) |
 | Technik | Python / PySide6 / Qt Quick / live CAN bus diagnostics |

@@ -37,7 +37,7 @@
 
 | | |
 |---|---|
-| バージョン | `0.6.3` |
+| バージョン | `0.6.4` |
 | 成熟度 | 機能する |
 | テスト | 1244 (`python -m pytest -q`) |
 | 技術 | Python / PySide6 / Qt Quick / live CAN bus diagnostics |
