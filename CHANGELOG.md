@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Two runs in the same second no longer overwrite each other:** the log, the result record and the evidence record of a plan get a number at the end of their name when a file of that name is already there (two boards tested into one folder, or two quick runs).
+
+- **An output folder that cannot be written is not reported as a failed board:** the command line now says why it could not write the log and the record, and ends with status 3 (the test could not be carried out) instead of stopping with an error dump and status 1.
+
+- **A recorded trace with an absurd number is read past that line:** a length or a time with hundreds of digits refuses that line only, where the length stopped the whole replay.
+
+- **More tests of edges and cuts:** damaged plan files and traces (fixed seed), a link lost at every point of a plan that heats, and the trace player under irregular clocks and pauses.
+
 - **Every source file names its author and contact address:** the header of the source files, scripts and workflows carries `Copyright (C) 2026 JuanenRac (Electro Hobby 3D)` with the address (only that line changes; code of other makers, generated files and the copies of the shared code are left as they are), and `tools/ci_validate.py` runs the new `tools/_file_headers.py`, which fails when a file lacks it (`--fix` writes it). Tests in `tests/test_file_headers.py`.
 
 - **The copies of the shared code are current:** `docs/COMPATIBILITY.md` and the version file of `urtc_can/` are refreshed from URTC-COMMON 0.3.7, so the table names the next tool head firmware and the comparison with the shared code passes.

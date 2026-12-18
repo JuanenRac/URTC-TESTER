@@ -161,8 +161,15 @@ def write_report(report, plan_name: str, adapter: str, out_dir: Path, note: str 
         enabled = sign
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d_%H%M%S")
-    log_path = out_dir / f"{plan_name}_{stamp}.log"
-    log_path.write_text(report.log_text(plan_name), encoding="utf-8")
+    number = 1
+    while True:   # two runs of one plan in the same second (two boards, one folder) each keep their own files
+        log_path = out_dir / (f"{plan_name}_{stamp}.log" if number == 1 else f"{plan_name}_{stamp}_{number}.log")
+        try:
+            with log_path.open("x", encoding="utf-8") as stream:
+                stream.write(report.log_text(plan_name))
+            break
+        except FileExistsError:
+            number += 1
     record = make_record(
         test_name=plan_name, outcome=report.outcome, adapter=adapter,
         firmware_version=report.firmware_version or "unknown", bus="can", bitrate=BITRATE, log_path=log_path,
@@ -406,7 +413,12 @@ def main(argv: list[str] | None = None) -> int:
             transport.close()
         except Exception:
             pass
-    log_path, record_path = _write_results(report, plan["name"], args, Path(args.out), transport)
+    try:
+        log_path, record_path = _write_results(report, plan["name"], args, Path(args.out), transport)
+    except OSError as exc:   # the run left no evidence: that is "could not be carried out", never a failed check of the board
+        _say(report.summary())
+        _say(f"ERROR: cannot write the log and the result record: {exc}")
+        return EXIT_ERROR
     if args.json:
         _say(json.dumps({
             "name": report.name, "outcome": report.outcome, "tool_id": report.tool_id, "firmware_version": report.firmware_version,

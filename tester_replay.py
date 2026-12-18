@@ -13,6 +13,7 @@ silence longer than ``MAX_GAP_MS`` is shortened, a looping trace waits ``LOOP_PA
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -78,10 +79,11 @@ def parse_trace(text: str) -> ParsedTrace:
             time_ms = float(written) * scale
             payload = bytes.fromhex(compact)
             can_id = int(ident, 16)
+            length = int(dlc)
         except ValueError:
             rejected += 1
             continue
-        if len(payload) != int(dlc) or int(dlc) > 8 or can_id > MAX_ID:
+        if not math.isfinite(time_ms) or len(payload) != length or length > 8 or can_id > MAX_ID:
             rejected += 1
             continue
         if len(raw) >= MAX_TRACE_FRAMES:
