@@ -1,3 +1,4 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 """Damaged files next to the tool (configuration, own identifier names, plan, result record) are answered, never with an unhandled error."""
 import pytest
 
