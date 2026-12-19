@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The copies of the shared code are taken from URTC-COMMON 0.3.8:** the compatibility table and the files of `urtc_can/` are current.
+
 - **The copy of the compatibility table is current:** `docs/COMPATIBILITY.md` is taken again from URTC-COMMON, with the versions the repositories of the family are at.
 
 ## [0.6.5] - Evidence files of every run kept and the first start of an update protected
