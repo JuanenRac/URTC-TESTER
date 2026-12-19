@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The copy of the compatibility table is current:** `docs/COMPATIBILITY.md` is taken again from URTC-COMMON, with the versions the repositories of the family are at.
+
 ## [0.6.5] - Evidence files of every run kept and the first start of an update protected
 
 - **An update installed while the program runs keeps its first-start protection:** the launcher of `urtc_can/` is refreshed from URTC-COMMON, so closing the old release no longer drops the protection of the first start of the new one.
