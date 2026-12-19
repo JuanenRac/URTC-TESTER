@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.6.5] - Evidence files of every run kept and the first start of an update protected
+
+- **An update installed while the program runs keeps its first-start protection:** the launcher of `urtc_can/` is refreshed from URTC-COMMON, so closing the old release no longer drops the protection of the first start of the new one.
+
 - **Two runs in the same second no longer overwrite each other:** the log, the result record and the evidence record of a plan get a number at the end of their name when a file of that name is already there (two boards tested into one folder, or two quick runs).
 
 - **An output folder that cannot be written is not reported as a failed board:** the command line now says why it could not write the log and the record, and ends with status 3 (the test could not be carried out) instead of stopping with an error dump and status 1.
