@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **Tests of the limits of the CAN protocol:** every command value one step outside its range is refused and never clamped into a frame, directions and families must be exactly the documented ones, every answer cut short is read as no answer, each family of keep-alive carries the frame that switches its tool off, and the random inputs use a fixed seed (`tests/test_protocol_boundaries.py`).
+
 ### Changed
 
 - The README now starts with the name and e-mail of the author.
