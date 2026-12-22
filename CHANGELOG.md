@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The README states the current number of tests:** the badge, the At a glance row and the text of the eight README files say 1407, the number the suite collects.
+
 ## [0.6.6] - Tests of the limits of the CAN protocol and current shared copies
 
 ### Added
