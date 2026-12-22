@@ -43,7 +43,7 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| 版本 | `0.6.5` |
+| 版本 | `0.6.6` |
 | 成熟度 | 可用 |
 | 测试 | 1407 (`python -m pytest -q`) |
 | 技术栈 | Python / PySide6 / Qt Quick / live CAN bus diagnostics |
