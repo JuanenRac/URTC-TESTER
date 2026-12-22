@@ -8,7 +8,7 @@ All notable changes to this project are documented here.
 
 - **The shared update module is refreshed:** `urtc_can/self_update.py` is copied again from URTC-COMMON with the tool, so the stricter version pattern (anchored at the end of the text) and the size check (a boolean is not a size) reach this tool. The lock file is rewritten with it; no hand edits.
 
-- **The README states the current number of tests:** the badge, the At a glance row and the text of the eight README files say 1407, the number the suite collects.
+- **The README states the current number of tests:** the badge, the At a glance row and the text of the eight README files say 1468, the number the suite collects.
 
 ## [0.6.6] - Tests of the limits of the CAN protocol and current shared copies
 
