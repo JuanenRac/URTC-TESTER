@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The README states the current number of tests:** the badge, the At a glance row and the text of the eight README files say 1407, the number the suite collects.
+
 ### Added
 
 - **Tests of the limits of the CAN protocol:** every command value one step outside its range is refused and never clamped into a frame, directions and families must be exactly the documented ones, every answer cut short is read as no answer, each family of keep-alive carries the frame that switches its tool off, and the random inputs use a fixed seed (`tests/test_protocol_boundaries.py`).
