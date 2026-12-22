@@ -47,6 +47,12 @@ from tester_config import (
 )
 
 
+def plain_text_number(value: object) -> bool:
+    """False for a text that int() would read although it is not written with ASCII digits: a digit group with an underscore (``1_0``) or the digits
+    of another script. Anything that is not a text is left to the caller."""
+    return not isinstance(value, str) or (value.isascii() and "_" not in value)
+
+
 def bounded_int(value: str | int, minimum: int, maximum: int) -> int:
     """Parse an operator value STRICTLY for the protocol boundary; reject
     anything malformed or out of range rather than silently reinterpreting
@@ -65,7 +71,7 @@ def bounded_int(value: str | int, minimum: int, maximum: int) -> int:
     if isinstance(value, bool):
         raise ValueError("value must be an integer, not a boolean")
     try:
-        parsed = int(value)
+        parsed = int(value) if plain_text_number(value) else int("x")
     except (TypeError, ValueError) as exc:
         raise ValueError("value must be an integer") from exc
     if not (minimum <= parsed <= maximum):
@@ -82,7 +88,7 @@ def clamp_for_display(value: str | int, minimum: int, maximum: int) -> int:
     if isinstance(value, bool):
         raise ValueError("value must be an integer, not a boolean")
     try:
-        parsed = int(value)
+        parsed = int(value) if plain_text_number(value) else int("x")
     except (TypeError, ValueError) as exc:
         raise ValueError("value must be an integer") from exc
     return min(maximum, max(minimum, parsed))
@@ -241,6 +247,8 @@ def spi_passthrough_frame(hex_bytes: str) -> tuple[int, bytes]:
     real sendExpansionSpi). 1-7 real raw bytes, never guessed from a
     malformed hex string."""
     try:
+        if not plain_text_number(hex_bytes):
+            raise ValueError(hex_bytes)
         tx = bytes(int(b, 16) for b in hex_bytes.split())
     except ValueError as exc:
         raise ValueError("not valid space-separated hex bytes, e.g. 01 02 03") from exc
