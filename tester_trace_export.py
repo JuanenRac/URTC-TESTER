@@ -12,17 +12,20 @@ traces, not guaranteed byte-identical to what each vendor's own exporter writes.
 """
 from __future__ import annotations
 
+import re
 import time
 
 
 def parse_ts_to_seconds(ts_str):
     """``"HH:MM:SS.mmm"`` to seconds since midnight, or None when it cannot be read."""
-    try:
-        hms, ms = ts_str.split(".")
-        h, m, s = (int(x) for x in hms.split(":"))
-        return h * 3600 + m * 60 + s + int(ms) / 1000.0
-    except (ValueError, AttributeError):
+    # int() alone also reads "-250", "+5", " 5", "2_5" and non-ASCII digits: a field of the stamp is plain ASCII digits or the stamp cannot be read.
+    if not isinstance(ts_str, str):
         return None
+    match = re.fullmatch(r"([0-9]+):([0-9]+):([0-9]+)\.([0-9]+)", ts_str)
+    if match is None:
+        return None
+    h, m, s, ms = (int(x) for x in match.groups())
+    return h * 3600 + m * 60 + s + ms / 1000.0
 
 
 def offsets_ms(rows):
