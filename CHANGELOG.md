@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A command value and the raw bytes of the SPI passthrough take plain digits only:** `bounded_int`, `clamp_for_display`, the field reader of the command deck and `spi_passthrough_frame` read the text with `int()`, which also accepts a digit group with an underscore (`1_0`, `f_f`) and the digits of other scripts; both are now refused like any other malformed value, and the readings that were already accepted (blanks, a sign, `0x` bytes, a float) are unchanged.
+
 - **The time stamp of an exported trace takes plain digits only:** `parse_ts_to_seconds` read each field with `int()`, which also accepts a sign, blanks, underscores and digits of other scripts, so a stamp such as `10:00:00.-250` gave a time before its own second. A field is now ASCII digits or the stamp is not readable (the row then falls back to the ten-millisecond spacing, as before). Tests in `tests/test_trace_export_edges.py`, which also cover the stamp limits, the offsets, the spacing of the bytes, the empty trace and the exact lines of the two formats.
 
 - **The shared update module is refreshed:** `urtc_can/self_update.py` is copied again from URTC-COMMON with the tool, so the stricter version pattern (anchored at the end of the text) and the size check (a boolean is not a size) reach this tool. The lock file is rewritten with it; no hand edits.

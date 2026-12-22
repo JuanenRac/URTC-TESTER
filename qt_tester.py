@@ -2734,7 +2734,7 @@ class TesterQtBridge(QObject):
         way advanced_protocol.py's own bounded_int() has one.
         """
         try:
-            parsed = int(value)
+            parsed = int(value) if protocol.plain_text_number(value) else int("x")
         except (TypeError, ValueError):
             return None
         if not (minimum <= parsed <= maximum):

@@ -478,3 +478,23 @@ def test_firmware_text_never_guesses_a_patch():
     assert ap.firmware_version_text(0, 3, b"") == "0.3"
     assert ap.firmware_version_text(1, 2, bytes(1)) in ("1.2", "1.2.0")   # a patch frame too short to decode is not a patch either
     assert ap.firmware_version_text(0, 3, bytes([protocol.PATCH_UNKNOWN])) in ("0.3", "0.3.%d" % protocol.PATCH_UNKNOWN)
+
+
+# --- digits that int() reads although they are not plain ---------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("text", ["1_0", "2_5_5", "\u0665", "\u0661\u0660"])
+def test_a_number_with_an_underscore_or_digits_of_another_script_is_refused(text):
+    with pytest.raises(ValueError):
+        ap.bounded_int(text, 0, 255)
+    with pytest.raises(ValueError):
+        ap.clamp_for_display(text, 0, 255)
+
+
+@pytest.mark.parametrize("text", ["f_f", "1_0", "\u0665", "0x\u0661"])
+def test_raw_spi_bytes_with_an_underscore_or_digits_of_another_script_are_refused(text):
+    with pytest.raises(ValueError):
+        ap.spi_passthrough_frame(text)
+
+
+def test_plain_numbers_are_still_read():
+    assert ap.bounded_int("10", 0, 255) == 10 and ap.bounded_int(10, 0, 255) == 10
+    assert ap.spi_passthrough_frame("ff 0A") == (0x180, b"\x02\xff\x0a")
