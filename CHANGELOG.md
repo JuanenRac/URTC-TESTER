@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.6.7] - Plain digits only for command values and trace time stamps
+
 - **The shared copies are those of URTC-COMMON 0.3.9:** the version of the shared package in `urtc_can/` and the compatibility table in `docs/` are copied again with the tool.
 
 - **The shared evidence and update modules are refreshed:** `urtc_can/evidence.py` and `urtc_can/update_service.py` are copied again from URTC-COMMON with the tool, so the time, the version and the package name of an evidence record are read as plain ASCII with no trailing line break. The lock file is rewritten with them; no hand edits.
