@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The shared copies are those of URTC-COMMON 0.3.9:** the version of the shared package in `urtc_can/` and the compatibility table in `docs/` are copied again with the tool.
+
 - **The shared evidence and update modules are refreshed:** `urtc_can/evidence.py` and `urtc_can/update_service.py` are copied again from URTC-COMMON with the tool, so the time, the version and the package name of an evidence record are read as plain ASCII with no trailing line break. The lock file is rewritten with them; no hand edits.
 
 - **A command value and the raw bytes of the SPI passthrough take plain digits only:** `bounded_int`, `clamp_for_display`, the field reader of the command deck and `spi_passthrough_frame` read the text with `int()`, which also accepts a digit group with an underscore (`1_0`, `f_f`) and the digits of other scripts; both are now refused like any other malformed value, and the readings that were already accepted (blanks, a sign, `0x` bytes, a float) are unchanged.
