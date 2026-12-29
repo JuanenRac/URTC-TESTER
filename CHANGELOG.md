@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The simulated rack switches a heater off whatever the sequence number of the order says:** an order of 0 that looked like a repeat or an old frame (a sender that restarted and counts again from the start) was acknowledged and dropped. It is applied now, the recorded sequence number stays,.
+
 - **STOP ALL also ends what would switch an output on again:** it cancels the test plan that is running (only offs go out afterwards) and turns off the repeated hand written frame, the tool panel forgets what it had on (moving a control sends nothing), and the window of a plan question has its own stop button.
 
 - **With several heads STOP ALL reaches every one:** it sends the safe stop of the multi-head extension, so no head needs to be selected. When a switch-off does not get out, the window says so.

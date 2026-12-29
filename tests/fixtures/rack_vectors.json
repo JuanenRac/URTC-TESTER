@@ -362,6 +362,33 @@
           "temp": 250,
           "ack": 1,
           "reply": "A5020B8103010000A7"
+        },
+        {
+          "time_ms": 80,
+          "frame": "A5020B01030000005B",
+          "action": "set_target",
+          "tool": 0,
+          "temp": 0,
+          "ack": 1,
+          "reply": "A5020B8103010001A0"
+        },
+        {
+          "time_ms": 100,
+          "frame": "A50203010300000014",
+          "action": "set_target",
+          "tool": 0,
+          "temp": 0,
+          "ack": 1,
+          "reply": "A502038103010001EF"
+        },
+        {
+          "time_ms": 120,
+          "frame": "A5020A01030000FA9A",
+          "action": "none",
+          "tool": 0,
+          "temp": 0,
+          "ack": 1,
+          "reply": "A5020A810301000189"
         }
       ]
     },

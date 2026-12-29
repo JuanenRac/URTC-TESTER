@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "urtc_common_version": "0.3.8",
+  "urtc_common_version": "0.3.9",
   "files": {
     "blackbox_vectors.json": {
       "from": "conformance/blackbox_vectors.json",
@@ -16,7 +16,7 @@
     },
     "rack_vectors.json": {
       "from": "conformance/rack_vectors.json",
-      "sha256": "8d2c284cf4573fdf0d128900a3cff5f1cf6445173b3265a6a2e05319c0f117b1"
+      "sha256": "025cd222eb1bf69283a31d811eaba2335e4e571f55372743246b316f9da1365d"
     },
     "slave_version_vectors.json": {
       "from": "conformance/slave_version_vectors.json",
