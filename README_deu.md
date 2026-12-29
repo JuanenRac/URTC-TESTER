@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Sprache-Python-3776AB.svg" alt="Python">
   <img src="https://img.shields.io/badge/UI-Qt%20Quick-38d4e6.svg" alt="Qt Quick">
-  <img src="https://img.shields.io/badge/Tests-1477-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1489-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Protokoll-CAN-yellow.svg" alt="CAN">
 </p>
 
@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.6.7` |
 | Reifegrad | Funktionsfähig |
-| Tests | 1477 (`python -m pytest -q`) |
+| Tests | 1489 (`python -m pytest -q`) |
 | Technik | Python / PySide6 / Qt Quick / live CAN bus diagnostics |
 | Ziel | Der PC der Person, die es benutzt |
 | Auf echter Hardware | Nur simuliert: gegen Emulatoren, Attrappen oder Simulatoren getestet; für diese Version ist kein Lauf auf echter Hardware vermerkt |
@@ -300,6 +300,10 @@ Wie beim Flasher: Ein zeitgestempeltes Sitzungsprotokoll wird automatisch nach `
 
 - **Zeilen des Testplans und die Rack-Werkbank.** Jede Meldung, die ein Schritt eines Testplans liefert (keine Antwort, falsches Werkzeug, Firmware zu alt, Wert außerhalb des Bereichs, Bestätigung durch den Bediener ...), erscheint in der Sprache des Fensters; das Protokoll, der Ergebnisdatensatz und die Kommandozeile behalten den englischen Text. Die simulierte Rack-Werkbank beantwortet jeden Befehl mit seinem Antwortframe (eine Quittung oder eine Ablehnung mit Grund: falsche Länge, kein Werkzeug im Steckplatz, Temperatur über dem Grenzwert, ungültiges Werkzeug, keine Heizung, zu früh zurückgehalten, unbekannter Befehl), liest ihn zurück und nennt den Grund in der Sprache des Fensters; ein zweiter Befehl für ein Werkzeug vor dem Mindestabstand wird wie in der Firmware zurückgehalten.
 
+**Ihre Daten über Updates hinweg:** eine durch das eigene Update des Programms installierte Kopie hält Einstellungen, Ihre Kennungen, Protokolle und Prüfpläne in einem Ordner `data` neben ihren Versionen, sodass ein Update sie nie zurücklässt. Eine aus einem entpackten Ordner gestartete Kopie legt sie neben das Programm.
+
+**Der Elektromagnet:** Solange er etwas hält, wird vor dem Trennen, dem Wechsel des Werkzeugprofils oder dem Schließen des Fensters nachgefragt, bevor er loslässt.
+
 ## 🚀 Schnellstart
 
 Dasselbe Schema wie der Flasher:
@@ -382,7 +386,7 @@ Welche Versionen der URTC-Programme zusammenarbeiten und welche Protokollversion
 
 ## 🧪 Tests
 
-Die Suite hat 1477 Tests (`python -m pytest -q`; mit Qt auf einem Rechner ohne Bildschirm `QT_QPA_PLATFORM=offscreen`; die, die PySide6 brauchen, werden ohne übersprungen): die CAN-Nutzdaten-Kodierer und -Dekodierer jeder Werkzeugfamilie, die SLCAN- und SocketCAN-Transporte gegen Attrappen, die Identitätsabfrage, der Selbsttest, die Watchdog-Keepalives, die Busgesundheitsprüfung, die Testpläne und der Modus ohne Fenster, der Sitzungsexport mit seinem Hash, die Sprachdateien und die Qt-Quick-Panels. Vier Skripte im Wurzelverzeichnis (`verify_qt_*.py`) steuern die Qt-Quick-Panels mit einer echten Qt-Ereignisschleife durchgängig an. Die CI führt außerdem `ruff check`, `python -m mypy` und `tools/ci_validate.py` aus. Nichts davon lief gegen eine echte Platine.
+Die Suite hat 1489 Tests (`python -m pytest -q`; mit Qt auf einem Rechner ohne Bildschirm `QT_QPA_PLATFORM=offscreen`; die, die PySide6 brauchen, werden ohne übersprungen): die CAN-Nutzdaten-Kodierer und -Dekodierer jeder Werkzeugfamilie, die SLCAN- und SocketCAN-Transporte gegen Attrappen, die Identitätsabfrage, der Selbsttest, die Watchdog-Keepalives, die Busgesundheitsprüfung, die Testpläne und der Modus ohne Fenster, der Sitzungsexport mit seinem Hash, die Sprachdateien und die Qt-Quick-Panels. Vier Skripte im Wurzelverzeichnis (`verify_qt_*.py`) steuern die Qt-Quick-Panels mit einer echten Qt-Ereignisschleife durchgängig an. Die CI führt außerdem `ruff check`, `python -m mypy` und `tools/ci_validate.py` aus. Nichts davon lief gegen eine echte Platine.
 
 ### Betrieb und Werkzeuge
 

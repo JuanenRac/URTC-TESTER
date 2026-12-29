@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Lenguaje-Python-3776AB.svg" alt="Python">
   <img src="https://img.shields.io/badge/UI-Qt%20Quick-38d4e6.svg" alt="Qt Quick">
-  <img src="https://img.shields.io/badge/Tests-1477-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1489-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Protocolo-CAN-yellow.svg" alt="CAN">
 </p>
 
@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versión | `0.6.7` |
 | Madurez | Funcional |
-| Tests | 1477 (`python -m pytest -q`) |
+| Tests | 1489 (`python -m pytest -q`) |
 | Tecnología | Python / PySide6 / Qt Quick / live CAN bus diagnostics |
 | Destino | El PC de quien lo usa |
 | En hardware real | Solo simulado: probado con emuladores, dobles de prueba o simuladores; no consta ninguna ejecución en hardware real para esta versión |
@@ -428,6 +428,10 @@ entregar a quien esté depurando un problema de cabezal de herramienta.
 
 - **Líneas del plan de pruebas y banco del rack.** Cada mensaje que da un paso de un plan de pruebas (sin respuesta, herramienta equivocada, firmware demasiado antiguo, valor fuera de rango, confirmación del operario...) se muestra en el idioma de la ventana; el registro, el registro de resultado y la línea de comandos conservan el texto en inglés. El banco simulado del rack responde a cada orden con su trama de respuesta (un acuse, o un rechazo con el motivo: longitud incorrecta, sin herramienta en la ranura, temperatura por encima del límite, herramienta no válida, sin calefactor, retenida por llegar demasiado pronto, orden desconocida), la lee y dice el motivo en el idioma de la ventana, y una segunda orden para una herramienta antes del intervalo mínimo se retiene como hace el firmware.
 
+**Sus datos entre actualizaciones:** una copia instalada por la propia actualización del programa guarda los ajustes, sus identificadores, los registros y los planes de prueba en una carpeta `data` junto a sus versiones, así que una actualización no los deja atrás. Una copia ejecutada desde una carpeta descomprimida los guarda junto al programa.
+
+**El electroimán:** mientras sujeta algo, desconectar, cambiar de perfil de herramienta o cerrar la ventana pregunta antes de soltarlo.
+
 ## 🚀 Inicio rápido
 
 Mismo patrón que el flasher:
@@ -510,7 +514,7 @@ Qué versiones de los programas de URTC funcionan juntas, y qué versión del pr
 
 ## 🧪 Pruebas
 
-La suite tiene 1477 pruebas (`python -m pytest -q`; con Qt en un equipo sin pantalla, `QT_QPA_PLATFORM=offscreen`; las que necesitan PySide6 se omiten sin él): los codificadores y decodificadores de carga CAN de cada familia de herramientas, los transportes SLCAN y SocketCAN contra simulados, la sonda de identidad, el autotest, los reenvíos de vigilancia, la comprobación de salud del bus, los planes de prueba y el modo sin ventana, la exportación de sesión con su hash, los archivos de idioma y los paneles Qt Quick. Cuatro scripts en la raíz (`verify_qt_*.py`) manejan los paneles Qt Quick de extremo a extremo con un bucle de eventos Qt real. La CI ejecuta además `ruff check`, `python -m mypy` y `tools/ci_validate.py`. Nada de esto se ha ejecutado contra una placa real.
+La suite tiene 1489 pruebas (`python -m pytest -q`; con Qt en un equipo sin pantalla, `QT_QPA_PLATFORM=offscreen`; las que necesitan PySide6 se omiten sin él): los codificadores y decodificadores de carga CAN de cada familia de herramientas, los transportes SLCAN y SocketCAN contra simulados, la sonda de identidad, el autotest, los reenvíos de vigilancia, la comprobación de salud del bus, los planes de prueba y el modo sin ventana, la exportación de sesión con su hash, los archivos de idioma y los paneles Qt Quick. Cuatro scripts en la raíz (`verify_qt_*.py`) manejan los paneles Qt Quick de extremo a extremo con un bucle de eventos Qt real. La CI ejecuta además `ruff check`, `python -m mypy` y `tools/ci_validate.py`. Nada de esto se ha ejecutado contra una placa real.
 
 ### Operación y herramientas
 

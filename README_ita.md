@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Linguaggio-Python-3776AB.svg" alt="Python">
   <img src="https://img.shields.io/badge/UI-Qt%20Quick-38d4e6.svg" alt="Qt Quick">
-  <img src="https://img.shields.io/badge/Tests-1477-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1489-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Protocollo-CAN-yellow.svg" alt="CAN">
 </p>
 
@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versione | `0.6.7` |
 | Maturità | Funzionale |
-| Test | 1477 (`python -m pytest -q`) |
+| Test | 1489 (`python -m pytest -q`) |
 | Tecnologia | Python / PySide6 / Qt Quick / live CAN bus diagnostics |
 | Destinazione | Il PC di chi lo usa |
 | Su hardware reale | Solo simulato: provato con emulatori, test double o simulatori; per questa versione non risulta alcuna esecuzione su hardware reale |
@@ -429,6 +429,10 @@ strumento.
 
 - **Righe del piano di test e banco del rack.** Ogni messaggio che un passo di un piano di test dà (nessuna risposta, utensile sbagliato, firmware troppo vecchio, valore fuori intervallo, conferma dell'operatore...) compare nella lingua della finestra; il log, il record del risultato e la riga di comando mantengono il testo inglese. Il banco simulato del rack risponde a ogni ordine con il suo frame di risposta (una conferma, o un rifiuto con il motivo: lunghezza errata, nessun utensile nello slot, temperatura sopra il limite, utensile non valido, nessun riscaldatore, trattenuto perché troppo presto, comando sconosciuto), lo rilegge e dice il motivo nella lingua della finestra; un secondo ordine per un utensile prima dell'intervallo minimo viene trattenuto come fa il firmware.
 
+**I suoi dati tra un aggiornamento e l'altro:** una copia installata dall'aggiornamento del programma tiene le impostazioni, i suoi identificatori, i log e i piani di prova in una cartella `data` accanto alle sue versioni, quindi un aggiornamento non li lascia indietro. Una copia eseguita da una cartella estratta li tiene accanto al programma.
+
+**L'elettromagnete:** finché tiene qualcosa, disconnettersi, cambiare profilo utensile o chiudere la finestra chiede conferma prima di rilasciarlo.
+
 ## 🚀 Avvio rapido
 
 Stesso schema del flasher:
@@ -510,7 +514,7 @@ Quali versioni dei programmi URTC funzionano insieme, e quale versione del proto
 
 ## 🧪 Test
 
-La suite ha 1477 test (`python -m pytest -q`; con Qt su una macchina senza schermo, `QT_QPA_PLATFORM=offscreen`; quelli che richiedono PySide6 vengono saltati senza): i codificatori e decodificatori dei payload CAN di ogni famiglia di utensili, i trasporti SLCAN e SocketCAN contro finti, la sonda di identità, l'autotest, i reinvii di sorveglianza, il controllo di salute del bus, i piani di test e la modalità senza finestra, l'esportazione della sessione con il suo hash, i file di lingua e i pannelli Qt Quick. Quattro script nella radice (`verify_qt_*.py`) pilotano i pannelli Qt Quick end-to-end con un vero ciclo di eventi Qt. La CI esegue anche `ruff check`, `python -m mypy` e `tools/ci_validate.py`. Niente di tutto questo è girato contro una scheda reale.
+La suite ha 1489 test (`python -m pytest -q`; con Qt su una macchina senza schermo, `QT_QPA_PLATFORM=offscreen`; quelli che richiedono PySide6 vengono saltati senza): i codificatori e decodificatori dei payload CAN di ogni famiglia di utensili, i trasporti SLCAN e SocketCAN contro finti, la sonda di identità, l'autotest, i reinvii di sorveglianza, il controllo di salute del bus, i piani di test e la modalità senza finestra, l'esportazione della sessione con il suo hash, i file di lingua e i pannelli Qt Quick. Quattro script nella radice (`verify_qt_*.py`) pilotano i pannelli Qt Quick end-to-end con un vero ciclo di eventi Qt. La CI esegue anche `ruff check`, `python -m mypy` e `tools/ci_validate.py`. Niente di tutto questo è girato contro una scheda reale.
 
 ### Operatività e strumenti
 

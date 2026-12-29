@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Language-Python-3776AB.svg" alt="Python">
   <img src="https://img.shields.io/badge/UI-Qt%20Quick-38d4e6.svg" alt="Qt Quick">
-  <img src="https://img.shields.io/badge/Tests-1477-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1489-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Protocol-CAN-yellow.svg" alt="CAN">
 </p>
 
@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | 版本 | `0.6.7` |
 | 成熟度 | 可用 |
-| 测试 | 1477 (`python -m pytest -q`) |
+| 测试 | 1489 (`python -m pytest -q`) |
 | 技术栈 | Python / PySide6 / Qt Quick / live CAN bus diagnostics |
 | 目标 | 使用者的电脑 |
 | 真实硬件 | 仅模拟：使用模拟器、替身或仿真测试；此版本没有在真实硬件上运行的记录 |
@@ -290,6 +290,10 @@ MAXTEMP、HEATING_NO_RISE 或 DROPPED_AT_TARGET）显示在板卡状态中，由
 
 - **测试计划的行与机架试验台。** 测试计划每一步给出的消息（无应答、工具错误、固件过旧、数值超出范围、操作员确认等）以窗口的语言显示；日志、结果记录和命令行保留英文文本。模拟机架试验台用应答帧回答每条命令（确认，或带原因的拒绝：长度错误、插槽中没有工具、温度超过上限、无效工具、没有加热器、因来得太早而被暂缓、未知命令），读回应答并用窗口的语言说明原因；同一工具在最小间隔之前的第二条命令会像固件一样被暂缓。
 
+**更新时保留您的数据：**通过程序自带更新安装的副本，会把设置、您自定义的标识符、日志和测试计划保存在各版本旁边的 `data` 文件夹中，因此更新不会把它们丢下。从解压文件夹运行的副本则把它们保存在程序旁边。
+
+**电磁铁：**当它吸住物体时，断开连接、切换工具配置或关闭窗口前会先询问，然后才释放。
+
 ## 🚀 快速开始
 
 与刷写工具相同的模式：
@@ -353,7 +357,7 @@ README](https://github.com/JuanenRac/URTC-FLASHER) 第 1 和第 2 节，此处�
 
 ## 🧪 测试
 
-测试套件共有 1477 个测试（`python -m pytest -q`；在没有屏幕的机器上使用 Qt 时设置 `QT_QPA_PLATFORM=offscreen`；需要 PySide6 的测试在没有它时会被跳过）：每个工具系列的 CAN 载荷编码器和解码器、针对模拟对象的 SLCAN 和 SocketCAN 传输层、身份探测、自检、看门狗保活、总线健康检查、测试计划和无窗口模式、带哈希的会话导出、语言文件以及 Qt Quick 面板。根目录下的四个脚本（`verify_qt_*.py`）用真实的 Qt 事件循环对 Qt Quick 面板做端到端驱动。CI 还会运行 `ruff check`、`python -m mypy` 和 `tools/ci_validate.py`。这一切都没有针对真实的板卡运行过。
+测试套件共有 1489 个测试（`python -m pytest -q`；在没有屏幕的机器上使用 Qt 时设置 `QT_QPA_PLATFORM=offscreen`；需要 PySide6 的测试在没有它时会被跳过）：每个工具系列的 CAN 载荷编码器和解码器、针对模拟对象的 SLCAN 和 SocketCAN 传输层、身份探测、自检、看门狗保活、总线健康检查、测试计划和无窗口模式、带哈希的会话导出、语言文件以及 Qt Quick 面板。根目录下的四个脚本（`verify_qt_*.py`）用真实的 Qt 事件循环对 Qt Quick 面板做端到端驱动。CI 还会运行 `ruff check`、`python -m mypy` 和 `tools/ci_validate.py`。这一切都没有针对真实的板卡运行过。
 
 ### 运维与工具
 

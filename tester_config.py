@@ -10,7 +10,7 @@ import os
 import json
 import re
 
-from urtc_can import protocol, tools_catalog
+from urtc_can import protocol, self_update, tools_catalog
 
 try:
     import serial  # noqa: F401  (availability check only)
@@ -48,10 +48,12 @@ if getattr(sys, "frozen", False):
     base_dir = os.path.dirname(sys.executable)
 else:
     base_dir = os.path.dirname(os.path.abspath(__file__))
-LOGS_FOLDER = os.path.normpath(os.path.join(base_dir, "logs"))
-CUSTOM_IDS_PATH = os.path.normpath(os.path.join(base_dir, "urtc_custom_ids.json"))
+# what the person wrote (settings, identifiers, logs, plans) stays when the program updates itself into a new folder
+data_dir = str(self_update.data_dir(base_dir))
+LOGS_FOLDER = os.path.normpath(os.path.join(data_dir, "logs"))
+CUSTOM_IDS_PATH = os.path.normpath(os.path.join(data_dir, "urtc_custom_ids.json"))
 LANGUAGE_FOLDER = os.path.normpath(os.path.join(base_dir, "language"))
-CONFIG_PATH = os.path.normpath(os.path.join(base_dir, "config.json"))
+CONFIG_PATH = os.path.normpath(os.path.join(data_dir, "config.json"))
 SELFTEST_LIMIT_DEFAULTS = {"cold_c": 60, "solder_max_c": 450, "printer_max_c": 300, "idle_rpm": 300}
 SELFTEST_LIMIT_BOUNDS = {"cold_c": (20, 100), "solder_max_c": (100, 600), "printer_max_c": (100, 500), "idle_rpm": (0, 5000)}
 AVAILABLE_LANGUAGES = list(LANGUAGES)  # the list every URTC program shares (urtc_ui)
