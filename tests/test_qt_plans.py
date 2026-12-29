@@ -70,7 +70,7 @@ class QtPlanTests(unittest.TestCase):
             (base / "plans" / name).write_text(json.dumps(plan), encoding="utf-8")
         (base / "plans" / "broken.json").write_text('{"format": 1, "name": "x"}', encoding="utf-8")
         (base / "plans" / "notes.txt").write_text("not a plan", encoding="utf-8")
-        for patcher in (mock.patch.object(tester_config, "base_dir", str(base)), mock.patch.object(qt_tester, "LOGS_FOLDER", str(base / "logs"))):
+        for patcher in (mock.patch.object(tester_config, "data_dir", str(base)), mock.patch.object(qt_tester, "LOGS_FOLDER", str(base / "logs"))):
             patcher.start()
             self.addCleanup(patcher.stop)
         self.bridge = qt_tester.TesterQtBridge()
@@ -103,7 +103,7 @@ class QtPlanTests(unittest.TestCase):
         self.assertNotIn("notes.txt", self.bridge.planProblems)
 
     def test_no_plans_folder_is_an_empty_list(self):
-        with mock.patch.object(tester_config, "base_dir", str(Path(self.folder.name) / "nowhere")):
+        with mock.patch.object(tester_config, "data_dir", str(Path(self.folder.name) / "nowhere")):
             self.bridge.refreshPlans()
         self.assertEqual(self.bridge.planList, [])
         self.assertEqual(self.bridge.planProblems, "")

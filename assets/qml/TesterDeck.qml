@@ -29,6 +29,25 @@ ApplicationWindow {
     property color muted: "#91a8bd"
     property color cyan: "#38d4e6"
     property var pendingAdvancedAction: null
+    property var pendingDropAction: null
+    property bool closeAccepted: false
+
+    // leaving a profile, disconnecting or closing releases the electromagnet: ask first while it holds something
+    function guardMagnet(action) {
+        if (testerBackend.magnetHolding) {
+            pendingDropAction = action
+            magnetConfirm.open()
+        } else {
+            action()
+        }
+    }
+
+    onClosing: function(close) {
+        if (testerBackend.magnetHolding && !closeAccepted) {
+            close.accepted = false
+            guardMagnet(function() { window.closeAccepted = true; window.close() })
+        }
+    }
 
     component Card: Rectangle {
         color: window.panel
@@ -84,6 +103,56 @@ ApplicationWindow {
                 height: 1
                 color: "#9eeeff"
                 opacity: control.enabled ? 0.6 : 0.15
+            }
+        }
+    }
+
+    Dialog {
+        id: magnetConfirm
+        objectName: "magnetConfirm"
+        modal: true
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 48, 510)
+        title: testerBackend.uiText("TITLE_MAGNET_HOLDING")
+        standardButtons: Dialog.NoButton
+        onClosed: window.pendingDropAction = null
+        background: Rectangle {
+            color: window.panel
+            radius: 16
+            border.width: 1
+            border.color: window.cyan
+        }
+        contentItem: ColumnLayout {
+            spacing: 12
+            Text {
+                Layout.fillWidth: true
+                text: testerBackend.uiText("MSG_MAGNET_HOLDING")
+                color: window.textPrimary
+                wrapMode: Text.WordWrap
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                GameButton { objectName: "magnetStopAll"; text: testerBackend.uiText("QT_STOP_ALL_OUTPUTS"); accent: "#a33a3a"; Layout.preferredWidth: 200; onClicked: { magnetConfirm.close(); testerBackend.stopAllOutputs() } }
+                Item { Layout.fillWidth: true }
+                GameButton {
+                    objectName: "magnetCancel"
+                    text: testerBackend.uiText("QT_CANCEL")
+                    accent: "#24465e"
+                    Layout.preferredWidth: 126
+                    onClicked: magnetConfirm.close()
+                }
+                GameButton {
+                    objectName: "magnetProceed"
+                    text: testerBackend.uiText("QT_CONFIRM")
+                    accent: "#b86a35"
+                    Layout.preferredWidth: 126
+                    onClicked: {
+                        var action = window.pendingDropAction
+                        magnetConfirm.close()
+                        if (action)
+                            action()
+                    }
+                }
             }
         }
     }
@@ -523,7 +592,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     GameButton { text: testerBackend.uiText("BTN_REFRESH"); accent: "#24465e"; Layout.fillWidth: true; enabled: !testerBackend.connected && !testerBackend.busy; onClicked: testerBackend.scanPorts() }
                     GameButton { text: testerBackend.uiText("BTN_AUTO_DETECT"); accent: "#24465e"; Layout.fillWidth: true; enabled: !testerBackend.connected && !testerBackend.busy; onClicked: testerBackend.autoDetectBitrate() }
-                    GameButton { text: testerBackend.connected ? testerBackend.uiText("BTN_DISCONNECT") : testerBackend.uiText("BTN_CONNECT"); Layout.fillWidth: true; enabled: !testerBackend.busy; onClicked: testerBackend.toggleConnection() }
+                    GameButton { text: testerBackend.connected ? testerBackend.uiText("BTN_DISCONNECT") : testerBackend.uiText("BTN_CONNECT"); Layout.fillWidth: true; enabled: !testerBackend.busy; onClicked: testerBackend.connected ? window.guardMagnet(function() { testerBackend.toggleConnection() }) : testerBackend.toggleConnection() }
                 }
                 Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: panelBorder }
                 Text { text: testerBackend.uiText("QT_SAFETY_MODE"); color: cyan; font.family: "Bahnschrift"; font.bold: true; font.pixelSize: 13 }
@@ -572,7 +641,7 @@ ApplicationWindow {
                             Text { text: modelData.name; color: textPrimary; font.bold: true; width: 190; elide: Text.ElideRight }
                             Text { text: modelData.kind.toUpperCase(); color: muted; font.pixelSize: 9 }
                         }
-                        MouseArea { anchors.fill: parent; enabled: !testerBackend.busy; onClicked: testerBackend.selectToolProfile(modelData.id) }
+                        MouseArea { anchors.fill: parent; enabled: !testerBackend.busy; onClicked: { var toolId = modelData.id; if (toolId === testerBackend.selectedToolId) return; window.guardMagnet(function() { testerBackend.selectToolProfile(toolId) }) } }
                     }
                 }
                 Text { text: testerBackend.uiText("QT_STAGED_LIMIT"); color: muted; wrapMode: Text.WordWrap; Layout.fillWidth: true; font.pixelSize: 10 }

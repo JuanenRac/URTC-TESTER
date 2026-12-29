@@ -149,6 +149,19 @@ class _StoppablePlanTransport:
         return getattr(self._transport, name)
 
 
+class _MagnetWatch(GatedTransport):
+    """The transport the window sends through, whoever sends (buttons, tool panel, hand written frame, plan): it notes what the electromagnet was last told."""
+
+    def __init__(self, transport, picker, note) -> None:
+        super().__init__(transport, picker)
+        self._note = note
+
+    def send_frame(self, can_id: int, data: bytes = b"") -> None:
+        super().send_frame(can_id, data)
+        if can_id == protocol.CAN_ID_ELECTROMAGNET_CMD and data:
+            self._note(data[0] != 0)
+
+
 class TesterQtBridge(QObject):
     """QML state model backed by the real CAN transports, not mock telemetry."""
 
@@ -199,6 +212,7 @@ class TesterQtBridge(QObject):
         self._bitrate_label = saved_bitrate if saved_bitrate in dict(SLCAN_BITRATES) else DEFAULT_BITRATE_LABEL
         self._selected_port = ""
         self._transport: Any = None
+        self._magnet_on = False            # the last order sent to the electromagnet was to hold
         self._listen_only = True
         self._busy = False
         self._update_model: UpdateModel | None = None
@@ -367,7 +381,13 @@ class TesterQtBridge(QObject):
         picker = NodePicker(MultinodeHost(transport_io(transport)), config_reader=config_reader_for(transport),
                             language=lambda: tester_config._current_language, lock=self._io_lock)
         self.nodes.attach(picker)
-        return GatedTransport(transport, picker)
+        self._magnet_on = False
+        return _MagnetWatch(transport, picker, self._note_magnet)
+
+    def _note_magnet(self, energized: bool) -> None:
+        if energized != self._magnet_on:
+            self._magnet_on = energized
+            self.changed.emit()
 
     @Property(QObject, constant=True)
     def help(self) -> QObject:
@@ -507,6 +527,11 @@ class TesterQtBridge(QObject):
     @Property(bool, notify=changed)
     def connected(self) -> bool:
         return self._transport is not None
+
+    @Property(bool, notify=changed)
+    def magnetHolding(self) -> bool:
+        """True while the electromagnet was told to hold and not yet to let go: leaving would drop what it holds."""
+        return self._transport is not None and self._magnet_on
 
     @Property(bool, notify=changed)
     def listenOnly(self) -> bool:
@@ -1259,6 +1284,7 @@ class TesterQtBridge(QObject):
                 self._transport.close()
             finally:
                 self._transport = None
+                self._magnet_on = False
                 self.nodes.attach(None)
                 self._active_tool = "No active probe yet"
                 self._active_tool_id = -1
@@ -1506,7 +1532,7 @@ class TesterQtBridge(QObject):
 
     @Slot()
     def refreshPlans(self) -> None:
-        folder = os.path.join(tester_config.base_dir, "plans")
+        folder = os.path.join(tester_config.data_dir, "plans")
         found: list[dict[str, object]] = []
         problems: list[str] = []
         try:

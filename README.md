@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Language-Python-3776AB.svg" alt="Python">
   <img src="https://img.shields.io/badge/UI-Qt%20Quick-38d4e6.svg" alt="Qt Quick">
-  <img src="https://img.shields.io/badge/Tests-1477-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1489-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Protocol-CAN-yellow.svg" alt="CAN">
 </p>
 
@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.6.7` |
 | Maturity | Functional |
-| Tests | 1477 (`python -m pytest -q`) |
+| Tests | 1489 (`python -m pytest -q`) |
 | Stack | Python / PySide6 / Qt Quick / live CAN bus diagnostics |
 | Target | The PC of the person using it |
 | On real hardware | Simulated only: tested against emulators, fakes or simulators; no run on real hardware is recorded for this version |
@@ -397,6 +397,10 @@ tool) for handing to whoever's debugging a tool head issue.
 
 - **Test plan lines and the rack bench.** Each message a step of a test plan gives (no answer, wrong tool, firmware too old, value out of range, operator confirmation...) is shown in the language of the window; the log, the result record and the command line keep the English text. The simulated rack bench answers every order with its reply frame (an acknowledgement, or a refusal with the reason: wrong length, no tool in the slot, temperature above the limit, invalid tool, no heater, held back for coming too soon, unknown command), reads it back and says the reason in the language of the window, and a second order for one tool sooner than the minimum interval is held back as the firmware does.
 
+**Your data across updates:** a copy installed by the program's own update keeps the settings, your own identifiers, the logs and the test plans in a `data` folder beside its releases, so an update never leaves them behind. A copy run from a folder you unpacked keeps them next to the program.
+
+**The electromagnet:** while it holds something, disconnecting, changing the tool profile or closing the window asks before releasing it.
+
 ## 🚀 Quick start
 
 Same pattern as the flasher:
@@ -480,7 +484,7 @@ Which versions of the URTC programs work together, and which protocol version ea
 
 ## 🧪 Testing
 
-The suite has 1477 tests (`python -m pytest -q`; with Qt on a machine with no screen, `QT_QPA_PLATFORM=offscreen`; the ones that need PySide6 skip without it): the CAN payload encoders and decoders of every tool family, the SLCAN and SocketCAN transports against fakes, the identity probe, the self-test, the watchdog keepalives, the bus-health check, the test plans and the headless mode, the session export with its hash, the language files and the Qt Quick panels. Four scripts at the root (`verify_qt_*.py`) drive the Qt Quick panels end to end with a real Qt event loop. CI also runs `ruff check`, `python -m mypy` and `tools/ci_validate.py`. None of it has run against a real board.
+The suite has 1489 tests (`python -m pytest -q`; with Qt on a machine with no screen, `QT_QPA_PLATFORM=offscreen`; the ones that need PySide6 skip without it): the CAN payload encoders and decoders of every tool family, the SLCAN and SocketCAN transports against fakes, the identity probe, the self-test, the watchdog keepalives, the bus-health check, the test plans and the headless mode, the session export with its hash, the language files and the Qt Quick panels. Four scripts at the root (`verify_qt_*.py`) drive the Qt Quick panels end to end with a real Qt event loop. CI also runs `ruff check`, `python -m mypy` and `tools/ci_validate.py`. None of it has run against a real board.
 
 ### Operation and tools
 

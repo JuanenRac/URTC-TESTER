@@ -6,6 +6,12 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **An update no longer leaves your data behind:** the settings, your own identifiers, the logs and the test plans now live in a data folder that stays when the program updates itself; what earlier versions kept next to themselves is brought over the first time.
+
+- **A warning before the electromagnet drops what it holds:** disconnecting, changing the tool profile or closing the window while the coil is energised asks first; STOP ALL stays one press away.
+
+- **Reading with no wait reads, and a clear-error order never lifts a latched stop:** the copy of the shared code is up to date.
+
 - **The simulated rack switches a heater off whatever the sequence number of the order says:** an order of 0 that looked like a repeat or an old frame (a sender that restarted and counts again from the start) was acknowledged and dropped. It is applied now, the recorded sequence number stays,.
 
 - **STOP ALL also ends what would switch an output on again:** it cancels the test plan that is running (only offs go out afterwards) and turns off the repeated hand written frame, the tool panel forgets what it had on (moving a control sends nothing), and the window of a plan question has its own stop button.

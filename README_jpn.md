@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Language-Python-3776AB.svg" alt="Python">
   <img src="https://img.shields.io/badge/UI-Qt%20Quick-38d4e6.svg" alt="Qt Quick">
-  <img src="https://img.shields.io/badge/Tests-1477-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1489-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Protocol-CAN-yellow.svg" alt="CAN">
 </p>
 
@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | バージョン | `0.6.7` |
 | 成熟度 | 機能する |
-| テスト | 1477 (`python -m pytest -q`) |
+| テスト | 1489 (`python -m pytest -q`) |
 | 技術 | Python / PySide6 / Qt Quick / live CAN bus diagnostics |
 | 対象 | 利用者の PC |
 | 実機での確認 | シミュレーションのみ：エミュレーター、模擬部品、シミュレーターで試験済み。このバージョンについて実機での動作記録はありません |
@@ -276,6 +276,10 @@ URTC-TESTER は、URTC のツールヘッドがアプリケーションを実行
 
 - **テストプランの行とラック試験台。** テストプランの各ステップが出すメッセージ（応答なし、ツール違い、ファームウェアが古い、値が範囲外、オペレーターの確認など）はウィンドウの言語で表示され、ログ、結果レコード、コマンドラインは英語の文面のままです。シミュレートされたラック試験台はすべての命令に応答フレーム（確認応答、または理由付きの拒否：長さ違い、スロットにツールなし、温度が上限超え、無効なツール、ヒーターなし、早すぎて保留、未知のコマンド）で答え、それを読み返して理由をウィンドウの言語で伝えます。最小間隔より早い同じツールへの二度目の命令は、ファームウェアと同じく保留されます。
 
+**更新をまたぐデータ：**プログラム自身の更新でインストールしたコピーは、設定、独自の識別子、ログ、テスト計画を各バージョンの隣の `data` フォルダーに保存するため、更新で置き去りになりません。展開したフォルダーから実行するコピーは、プログラムの隣に保存します。
+
+**電磁石：**何かを保持している間は、切断、ツールプロファイルの変更、ウィンドウを閉じる操作の前に、解放してよいか確認します。
+
 ## 🚀 クイックスタート
 
 フラッシャーと同じパターンです：
@@ -332,7 +336,7 @@ README](https://github.com/JuanenRac/URTC-FLASHER) の第 1 節と第 2 節を�
 
 ## 🧪 テスト
 
-テストスイートは 1477 件です（`python -m pytest -q`。画面のない環境で Qt を使う場合は `QT_QPA_PLATFORM=offscreen`。PySide6 が必要なものは、なければスキップされます）：各ツール系統の CAN ペイロードのエンコーダーとデコーダー、模擬に対する SLCAN と SocketCAN のトランスポート、識別プローブ、セルフテスト、ウォッチドッグのキープアライブ、バスの健全性チェック、テストプランとウィンドウなしのモード、ハッシュ付きのセッションエクスポート、言語ファイル、Qt Quick のパネルを扱います。ルートにある 4 つのスクリプト（`verify_qt_*.py`）は、実際の Qt イベントループで Qt Quick のパネルをエンドツーエンドで動かします。CI は `ruff check`、`python -m mypy`、`tools/ci_validate.py` も実行します。実際のボードでは一度も動かしていません。
+テストスイートは 1489 件です（`python -m pytest -q`。画面のない環境で Qt を使う場合は `QT_QPA_PLATFORM=offscreen`。PySide6 が必要なものは、なければスキップされます）：各ツール系統の CAN ペイロードのエンコーダーとデコーダー、模擬に対する SLCAN と SocketCAN のトランスポート、識別プローブ、セルフテスト、ウォッチドッグのキープアライブ、バスの健全性チェック、テストプランとウィンドウなしのモード、ハッシュ付きのセッションエクスポート、言語ファイル、Qt Quick のパネルを扱います。ルートにある 4 つのスクリプト（`verify_qt_*.py`）は、実際の Qt イベントループで Qt Quick のパネルをエンドツーエンドで動かします。CI は `ruff check`、`python -m mypy`、`tools/ci_validate.py` も実行します。実際のボードでは一度も動かしていません。
 
 ### 運用とツール
 
