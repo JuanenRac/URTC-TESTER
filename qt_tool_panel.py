@@ -88,6 +88,32 @@ class ToolPanelController(QObject):
         if changed is not None:
             changed.connect(self.changed)
 
+    # ------------------------------------------------------------------ what is on
+    def _sync_repeating(self) -> None:
+        """A repeated command is on only while the bridge repeats it: after STOP ALL, a tool change, a disconnection or a failed send the panel
+        forgets it (and the confirmation given for it), so that moving a control never switches the output on again."""
+        stops = getattr(self._host, "_watchdog_stops", None)
+        if stops is None:
+            return
+        for tool, section in list(self._active):
+            if f"panel{tool}_{section}" not in stops:
+                self._active.discard((tool, section))
+                self._confirmed.pop((tool, section), None)
+
+    def outputsReleased(self) -> None:
+        """Every output was told to switch off: the latched check boxes are cleared too."""
+        self._latched.clear()
+        self._sync_repeating()
+        self.changed.emit()
+
+    def _can_switch_off(self) -> bool:
+        """Switching off needs only a connection that may send."""
+        return self._host._transport is not None and not getattr(self._host, "_listen_only", False)
+
+    @Property(bool, notify=changed)
+    def canStop(self) -> bool:
+        return self._can_switch_off()
+
     # ------------------------------------------------------------------ the tool
     def _tool(self) -> int:
         return int(self._host._selected_tool_id)
@@ -117,6 +143,7 @@ class ToolPanelController(QObject):
         panel = self._panel()
         if panel is None:
             return []
+        self._sync_repeating()
         tool = self._tool()
         values = self._values_of(tool)
         out: list[dict[str, Any]] = []
@@ -250,6 +277,7 @@ class ToolPanelController(QObject):
         self._set_value(control_id, raw, confirmed=True)
 
     def _set_value(self, control_id: str, raw: Any, confirmed: bool) -> None:
+        self._sync_repeating()
         panel = self._panel()
         control = self._control(control_id)
         if panel is None or control is None:
@@ -312,7 +340,7 @@ class ToolPanelController(QObject):
         elif kind == "image":
             self._start_image(tool, section, index, a)
         elif kind in ("send", "stop"):
-            if not self._gate("PANEL"):
+            if not (kind == "stop" and self._can_switch_off()) and not self._gate("PANEL"):
                 return
             if kind == "stop":
                 self._stop_repeat(tool, section)
@@ -333,7 +361,7 @@ class ToolPanelController(QObject):
         if found is None:
             return
         tool, sec, a = found
-        if not self._gate("PANEL"):
+        if not (not on and self._can_switch_off()) and not self._gate("PANEL"):
             self.changed.emit()
             return
         if a["type"] == "keepalive":

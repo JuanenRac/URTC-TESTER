@@ -117,10 +117,11 @@ from tester_config import (
 from tester_result_record import session_manifest
 from tester_transports import SLCAN, SocketCAN, list_socketcan_interfaces, virtual_ports
 from urtc_can import tools_catalog, update_service, versioning
+from urtc_can import protocol as wire
 from urtc_can.help_qt import HelpModel
-from urtc_can.multinode_host import MultinodeHost
+from urtc_can.multinode_host import STOP_REASON_HOST_LAPSE, MultinodeHost
 from urtc_can.node_monitor import NodeBusStats, label as node_label
-from urtc_can.node_picker import GatedTransport, NodePicker, config_reader_for, transport_io
+from urtc_can.node_picker import MODE_MULTI, GatedTransport, NodePicker, config_reader_for, transport_io
 from urtc_can.node_picker_qt import NodePickerModel
 from urtc_can.evidence_history_qt import EvidenceHistoryModel
 from urtc_can.protocol import decode_error_counters_response, CAN_ID_ERROR_COUNTERS_RESPONSE, CAN_ID_HEALTH_INFO, CAN_ID_HEALTH_PROFILE, CAN_ID_QUERY_ERROR_COUNTERS, CAN_ID_SLAVE_APP_PATCH, CAN_ID_SLAVE_REG_READ
@@ -128,6 +129,24 @@ from urtc_can.update_qt import UpdateModel
 from qt_tool_panel import ToolPanelController
 from urtc_ui import LanguageModel, connection_badge, format_can_id, format_hex
 
+
+
+class _StoppablePlanTransport:
+    """The transport a plan sends through: once the plan is cancelled, only orders of all zeros (the offs) still go out."""
+
+    def __init__(self, transport, cancelled: threading.Event, lock) -> None:
+        self._transport = transport
+        self._cancelled = cancelled
+        self._lock = lock
+
+    def send_frame(self, can_id: int, data: bytes = b"") -> None:
+        with self._lock:
+            if self._cancelled.is_set() and any(data) and (can_id, bytes(data)) not in protocol.all_off_frames():
+                return
+            self._transport.send_frame(can_id, data)
+
+    def __getattr__(self, name: str):
+        return getattr(self._transport, name)
 
 
 class TesterQtBridge(QObject):
@@ -211,6 +230,8 @@ class TesterQtBridge(QObject):
         self._plan_summary = ""
         self._plan_running = False
         self._plan_cancel = threading.Event()
+        self._send_lock = threading.RLock()     # held for each frame of a plan and for the whole switch-off
+        self._stop_failed = False
         self._plan_answered = threading.Event()
         self._plan_answer: bool | None = None
         self._status = "READ-ONLY READY"
@@ -1229,7 +1250,11 @@ class TesterQtBridge(QObject):
             self._stop_bus_health()
             self._stop_all_watchdogs()
             self._custom_periodic_active = False
-            self.stopMotion()   # a move that was left running does not go on turning after the connection is closed
+            # Outputs without a watchdog in the firmware (magnet, crimping, ring light) stay as they are unless they are told: everything is
+            # switched off before the connection closes. A move that was left running does not go on turning either.
+            if not self._listen_only:
+                self._send_all_off()
+            self.toolPanel.outputsReleased()
             try:
                 self._transport.close()
             finally:
@@ -1535,7 +1560,7 @@ class TesterQtBridge(QObject):
         with self._io_lock:
             try:
                 report = tester_plan.run_plan(
-                    plan, transport, allow_actuation=allow_actuation, confirm=self._plan_confirm,
+                    plan, _StoppablePlanTransport(transport, self._plan_cancel, self._send_lock), allow_actuation=allow_actuation, confirm=self._plan_confirm,
                     stop=lambda: self._plan_cancel.is_set() or self._transport is None, progress=progress,
                 )
                 counts = {key: sum(1 for s in report.steps if s.outcome == key) for key in (tester_plan.PASS, tester_plan.FAIL, tester_plan.UNKNOWN, tester_plan.ERROR, tester_plan.SKIPPED)}
@@ -1593,15 +1618,23 @@ class TesterQtBridge(QObject):
             if tool_id != self._selected_tool_id:
                 # an output armed on the previous profile must not keep running behind the new one
                 self._stop_all_watchdogs()
+                if self._transport is not None and not self._listen_only:
+                    self._send_all_off()
+                self.toolPanel.outputsReleased()
             self._selected_tool_id = tool_id
             self.changed.emit()
 
     @Slot()
     def stopAllOutputs(self) -> None:
         """Switch every armed output off. Not gated by the profile or by busy: stopping must always be one press away."""
+        if self._plan_running:
+            self.cancelPlan()                    # first: the plan must not repeat or send another order behind the offs
+        self._custom_periodic_active = False     # the hand written frame that repeats can be any order
         self._stop_all_watchdogs()
         if not self._listen_only:
             self._send_all_off()
+        self.toolPanel.outputsReleased()
+        self.changed.emit()
 
     def _send_all_off(self) -> None:
         """Every known "off" (heaters, laser, drill, UV, layer fan, electromagnet, steppers), each tried on its own so one failure never skips the rest."""
@@ -1609,13 +1642,32 @@ class TesterQtBridge(QObject):
         if transport is None:
             return
         failed = 0
-        for can_id, data in protocol.all_off_frames():
-            try:
-                transport.send_frame(can_id, data)
-            except Exception as exc:
-                failed += 1
-                self._log(f"ALL_OFF_FAILED can_id=0x{can_id:03X} {exc}")
+        heads_stopped = False
+        with self._send_lock:                    # a frame of a plan that was going out goes first, never behind the offs
+            picker = getattr(transport, "picker", None)
+            if picker is not None and picker.mode == MODE_MULTI:
+                # Several heads: every one is put in its safe state, selected or not. The single head frames below only reach a selected head.
+                try:
+                    transport.send_frame(*wire.encode_mn_safe_stop(STOP_REASON_HOST_LAPSE))
+                    heads_stopped = True
+                    self._log("ALL_OFF_SENT safe_stop=1")
+                except Exception as exc:
+                    failed += 1
+                    self._log(f"ALL_OFF_FAILED safe_stop {exc}")
+            for can_id, data in protocol.all_off_frames():
+                try:
+                    transport.send_frame(can_id, data)
+                except Exception as exc:
+                    failed += 1
+                    self._log(f"ALL_OFF_FAILED can_id=0x{can_id:03X} {exc}")
         self._log(f"ALL_OFF_SENT failed={failed}")
+        self._stop_failed = bool(failed) and not heads_stopped
+        self.changed.emit()
+
+    @Property(str, notify=changed)
+    def stopWarning(self) -> str:
+        """Said on screen while the last switch-off did not get out: it is never taken as done."""
+        return _("QTLOG_SHUTDOWN_OUTPUTS_FAILED") if self._stop_failed else ""
 
     # -- fault recorder, optional functions, rack bench and thermal view (the logic is in tester_extras.py) -------------------
     @Property(str, notify=changed)
@@ -2136,7 +2188,17 @@ class TesterQtBridge(QObject):
             "hotair": (19, "hotair", 0.15, CAN_ID_HOTAIR_CMD, 0, SETPOINT_MAX_C),
         }
         schema = schemas.get(kind)
-        if schema is None or not self._require_profile({schema[0]}, "WATCHDOG"):
+        if schema is None:
+            return
+        if not enabled:
+            # Switching off needs only the connection: not the profile, not an idle program.
+            if self._transport is not None and self._listen_only:
+                return
+            _on, off, _period = protocol.watchdog_frames(kind, 0, 0, heater_only=kind == "printer_heater" and tester_config.printer_heater_only_frame())
+            self._stop_watchdog(schema[1], off)
+            self._log(f"WATCHDOG_STOPPED key={schema[1]} safe_off=1")
+            return
+        if not self._require_profile({schema[0]}, "WATCHDOG"):
             return
         value = self._bounded_int(first_text, schema[4], schema[5])
         secondary = self._bounded_int(second_text, 0, 255)
@@ -2152,11 +2214,7 @@ class TesterQtBridge(QObject):
         except ValueError:
             self._log("WATCHDOG_BLOCKED invalid numeric parameters")
             return
-        if enabled:
-            self._start_watchdog(key, interval_s, frame, off)
-        else:
-            self._stop_watchdog(key, off)
-            self._log(f"WATCHDOG_STOPPED key={key} safe_off=1")
+        self._start_watchdog(key, interval_s, frame, off)
 
     @Slot()
     def watchTelemetry(self) -> None:
@@ -2781,7 +2839,10 @@ class TesterQtBridge(QObject):
 
     @Slot(bool)
     def setElectromagnet(self, energized: bool) -> None:
-        if not self._require_profile({13}, "ELECTROMAGNET"):
+        if energized:
+            if not self._require_profile({13}, "ELECTROMAGNET"):
+                return
+        elif self._transport is None or self._listen_only:    # releasing needs only the connection
             return
         try:
             self._transport.send_frame(*protocol.magnet_frame(energized))

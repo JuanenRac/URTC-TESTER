@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **STOP ALL also ends what would switch an output on again:** it cancels the test plan that is running (only offs go out afterwards) and turns off the repeated hand written frame, the tool panel forgets what it had on (moving a control sends nothing), and the window of a plan question has its own stop button.
+
+- **With several heads STOP ALL reaches every one:** it sends the safe stop of the multi-head extension, so no head needs to be selected. When a switch-off does not get out, the window says so.
+
+- **Switching one output off needs only the connection:** the safe off of each repeated command, the release of the electromagnet, the motion stop and the check boxes of the panel work while the program is busy or the profile no longer matches.
+
+- **Disconnecting and changing the tool switch every output off:** also the ones the firmware has no watchdog for.
+
 - **The pictures of the window are taken again:** they showed an earlier version of the program; they are drawn by the capture tool of the repository with made-up data.
 
 ## [0.6.7] - Plain digits only for command values and trace time stamps
