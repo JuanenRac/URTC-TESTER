@@ -347,6 +347,8 @@ ApplicationWindow {
             Text { id: planOperatorText; Layout.fillWidth: true; color: window.textPrimary; wrapMode: Text.WordWrap }
             RowLayout {
                 Layout.fillWidth: true
+                // the window is modal: the stop button of the deck is behind it
+                GameButton { objectName: "planStopAll"; text: testerBackend.uiText("QT_STOP_ALL_OUTPUTS"); accent: "#a33a3a"; Layout.preferredWidth: 200; onClicked: { planOperator.close(); testerBackend.stopAllOutputs() } }
                 Item { Layout.fillWidth: true }
                 GameButton { text: testerBackend.uiText("QT_PLAN_NO"); accent: "#24465e"; Layout.preferredWidth: 126; onClicked: { planOperator.close(); testerBackend.answerPlanConfirm(false) } }
                 GameButton { text: testerBackend.uiText("QT_PLAN_YES"); accent: "#b86a35"; Layout.preferredWidth: 170; onClicked: { planOperator.close(); testerBackend.answerPlanConfirm(true) } }
@@ -408,8 +410,9 @@ ApplicationWindow {
         }
     }
 
-    function requestAdvanced(action) {
-        if (!testerBackend.canActuateSelectedProfile)
+    // ``releases``: the action only lets go of something, so it is asked about but not held back by the profile or a busy program.
+    function requestAdvanced(action, releases) {
+        if (!releases && !testerBackend.canActuateSelectedProfile)
             return
         pendingAdvancedAction = action
         advancedConfirm.open()
@@ -694,6 +697,15 @@ ApplicationWindow {
                     onClicked: testerBackend.stopAllOutputs()
                 }
                 Text {
+                    objectName: "stopWarning"
+                    visible: testerBackend.stopWarning.length > 0
+                    text: testerBackend.stopWarning
+                    color: "#ff6b6b"
+                    font.bold: true
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
+                Text {
                     visible: testerBackend.advancedControlKind === "unavailable"
                     text: testerBackend.noHandlerText
                     color: muted
@@ -729,7 +741,7 @@ ApplicationWindow {
                     visible: testerBackend.advancedControlKind === "magnet"
                     Layout.fillWidth: true
                     GameButton { text: testerBackend.uiText("QT_ENERGIZE"); accent: "#b86a35"; Layout.fillWidth: true; enabled: testerBackend.canActuateSelectedProfile; onClicked: window.requestAdvanced(function() { testerBackend.setElectromagnet(true) }) }
-                    GameButton { text: testerBackend.uiText("QT_RELEASE"); accent: "#24465e"; Layout.fillWidth: true; enabled: testerBackend.canActuateSelectedProfile; onClicked: window.requestAdvanced(function() { testerBackend.setElectromagnet(false) }) }
+                    GameButton { text: testerBackend.uiText("QT_RELEASE"); accent: "#24465e"; Layout.fillWidth: true; enabled: testerBackend.connected && !testerBackend.listenOnly; onClicked: window.requestAdvanced(function() { testerBackend.setElectromagnet(false) }, true) }
                 }
                 RowLayout {
                     visible: testerBackend.advancedControlKind === "pulse"
@@ -941,7 +953,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     TextField { id: solderSetpoint; text: "0"; inputMethodHints: Qt.ImhDigitsOnly; color: textPrimary; placeholderText: testerBackend.uiText("QT_HEATER_SETPOINT"); Layout.fillWidth: true; background: Rectangle { radius: 8; color: panelAlt; border.width: 1; border.color: panelBorder } }
                     GameButton { text: testerBackend.uiText("QT_WATCHDOG_ENABLE"); accent: "#b86a35"; Layout.preferredWidth: 200; enabled: testerBackend.canActuateSelectedProfile; onClicked: window.requestAdvanced(function() { testerBackend.setWatchdogOutput("solder", true, solderSetpoint.text, "0") }) }
-                    GameButton { text: testerBackend.uiText("QT_WATCHDOG_DISABLE"); accent: "#24465e"; Layout.preferredWidth: 200; enabled: testerBackend.canActuateSelectedProfile; onClicked: testerBackend.setWatchdogOutput("solder", false, solderSetpoint.text, "0") }
+                    GameButton { text: testerBackend.uiText("QT_WATCHDOG_DISABLE"); accent: "#24465e"; Layout.preferredWidth: 200; enabled: testerBackend.connected && !testerBackend.listenOnly; onClicked: testerBackend.setWatchdogOutput("solder", false, solderSetpoint.text, "0") }
                 }
                 ColumnLayout {
                     visible: testerBackend.advancedControlKind === "laser"
@@ -953,7 +965,7 @@ ApplicationWindow {
                         TextField { id: laserPower; text: "0"; inputMethodHints: Qt.ImhDigitsOnly; color: textPrimary; placeholderText: testerBackend.uiText("QT_LASER_POWER"); Layout.fillWidth: true; background: Rectangle { radius: 8; color: panelAlt; border.width: 1; border.color: panelBorder } }
                         CheckBox { palette.windowText: window.textPrimary; id: laserInterlock; text: testerBackend.uiText("QT_INTERLOCK_ARMED"); checked: false }
                         GameButton { text: testerBackend.uiText("QT_WATCHDOG_ENABLE"); accent: "#b86a35"; Layout.preferredWidth: 200; enabled: testerBackend.canActuateSelectedProfile && laserInterlock.checked; onClicked: window.requestAdvanced(function() { testerBackend.setWatchdogOutput("laser", true, laserPower.text, laserInterlock.checked ? "1" : "0") }) }
-                        GameButton { text: testerBackend.uiText("QT_WATCHDOG_DISABLE"); accent: "#24465e"; Layout.preferredWidth: 200; enabled: testerBackend.canActuateSelectedProfile; onClicked: testerBackend.setWatchdogOutput("laser", false, laserPower.text, "0") }
+                        GameButton { text: testerBackend.uiText("QT_WATCHDOG_DISABLE"); accent: "#24465e"; Layout.preferredWidth: 200; enabled: testerBackend.connected && !testerBackend.listenOnly; onClicked: testerBackend.setWatchdogOutput("laser", false, laserPower.text, "0") }
                     }
                 }
                 ColumnLayout {
@@ -964,13 +976,13 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         TextField { id: printerHeater; text: "0"; inputMethodHints: Qt.ImhDigitsOnly; color: textPrimary; placeholderText: testerBackend.uiText("QT_HEATER_SETPOINT"); Layout.fillWidth: true; background: Rectangle { radius: 8; color: panelAlt; border.width: 1; border.color: panelBorder } }
                         GameButton { text: testerBackend.uiText("QT_WATCHDOG_ENABLE"); accent: "#b86a35"; Layout.preferredWidth: 200; enabled: testerBackend.canActuateSelectedProfile; onClicked: window.requestAdvanced(function() { testerBackend.setWatchdogOutput("printer_heater", true, printerHeater.text, "0") }) }
-                        GameButton { text: testerBackend.uiText("QT_WATCHDOG_DISABLE"); accent: "#24465e"; Layout.preferredWidth: 200; enabled: testerBackend.canActuateSelectedProfile; onClicked: testerBackend.setWatchdogOutput("printer_heater", false, printerHeater.text, "0") }
+                        GameButton { text: testerBackend.uiText("QT_WATCHDOG_DISABLE"); accent: "#24465e"; Layout.preferredWidth: 200; enabled: testerBackend.connected && !testerBackend.listenOnly; onClicked: testerBackend.setWatchdogOutput("printer_heater", false, printerHeater.text, "0") }
                     }
                     RowLayout {
                         Layout.fillWidth: true
                         TextField { id: layerFanPower; text: "0"; inputMethodHints: Qt.ImhDigitsOnly; color: textPrimary; placeholderText: testerBackend.uiText("QT_LAYER_FAN_POWER"); Layout.fillWidth: true; background: Rectangle { radius: 8; color: panelAlt; border.width: 1; border.color: panelBorder } }
                         GameButton { text: testerBackend.uiText("QT_WATCHDOG_ENABLE"); accent: "#b86a35"; Layout.preferredWidth: 200; enabled: testerBackend.canActuateSelectedProfile; onClicked: window.requestAdvanced(function() { testerBackend.setWatchdogOutput("layer_fan", true, layerFanPower.text, "0") }) }
-                        GameButton { text: testerBackend.uiText("QT_WATCHDOG_DISABLE"); accent: "#24465e"; Layout.preferredWidth: 200; enabled: testerBackend.canActuateSelectedProfile; onClicked: testerBackend.setWatchdogOutput("layer_fan", false, layerFanPower.text, "0") }
+                        GameButton { text: testerBackend.uiText("QT_WATCHDOG_DISABLE"); accent: "#24465e"; Layout.preferredWidth: 200; enabled: testerBackend.connected && !testerBackend.listenOnly; onClicked: testerBackend.setWatchdogOutput("layer_fan", false, layerFanPower.text, "0") }
                     }
                     RowLayout {
                         Layout.fillWidth: true
@@ -989,7 +1001,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     TextField { id: uvPower; text: "0"; inputMethodHints: Qt.ImhDigitsOnly; color: textPrimary; placeholderText: testerBackend.uiText("QT_LASER_POWER"); Layout.fillWidth: true; background: Rectangle { radius: 8; color: panelAlt; border.width: 1; border.color: panelBorder } }
                     GameButton { text: testerBackend.uiText("QT_WATCHDOG_ENABLE"); accent: "#b86a35"; Layout.preferredWidth: 200; enabled: testerBackend.canActuateSelectedProfile; onClicked: window.requestAdvanced(function() { testerBackend.setWatchdogOutput("uv", true, uvPower.text, "0") }) }
-                    GameButton { text: testerBackend.uiText("QT_WATCHDOG_DISABLE"); accent: "#24465e"; Layout.preferredWidth: 200; enabled: testerBackend.canActuateSelectedProfile; onClicked: testerBackend.setWatchdogOutput("uv", false, uvPower.text, "0") }
+                    GameButton { text: testerBackend.uiText("QT_WATCHDOG_DISABLE"); accent: "#24465e"; Layout.preferredWidth: 200; enabled: testerBackend.connected && !testerBackend.listenOnly; onClicked: testerBackend.setWatchdogOutput("uv", false, uvPower.text, "0") }
                 }
                 RowLayout {
                     visible: testerBackend.advancedControlKind === "hotair"
@@ -997,7 +1009,7 @@ ApplicationWindow {
                     TextField { id: hotairSetpoint; text: "0"; inputMethodHints: Qt.ImhDigitsOnly; color: textPrimary; placeholderText: testerBackend.uiText("QT_HEATER_SETPOINT"); Layout.fillWidth: true; background: Rectangle { radius: 8; color: panelAlt; border.width: 1; border.color: panelBorder } }
                     TextField { id: hotairBlower; text: "0"; inputMethodHints: Qt.ImhDigitsOnly; color: textPrimary; placeholderText: testerBackend.uiText("QT_BLOWER_POWER"); Layout.fillWidth: true; background: Rectangle { radius: 8; color: panelAlt; border.width: 1; border.color: panelBorder } }
                     GameButton { text: testerBackend.uiText("QT_WATCHDOG_ENABLE"); accent: "#b86a35"; Layout.preferredWidth: 200; enabled: testerBackend.canActuateSelectedProfile; onClicked: window.requestAdvanced(function() { testerBackend.setWatchdogOutput("hotair", true, hotairSetpoint.text, hotairBlower.text) }) }
-                    GameButton { text: testerBackend.uiText("QT_WATCHDOG_DISABLE"); accent: "#24465e"; Layout.preferredWidth: 200; enabled: testerBackend.canActuateSelectedProfile; onClicked: testerBackend.setWatchdogOutput("hotair", false, hotairSetpoint.text, hotairBlower.text) }
+                    GameButton { text: testerBackend.uiText("QT_WATCHDOG_DISABLE"); accent: "#24465e"; Layout.preferredWidth: 200; enabled: testerBackend.connected && !testerBackend.listenOnly; onClicked: testerBackend.setWatchdogOutput("hotair", false, hotairSetpoint.text, hotairBlower.text) }
                 }
                 Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: panelBorder }
                 GameButton { text: testerBackend.uiText("QT_PROBE"); Layout.fillWidth: true; enabled: testerBackend.canProbe; onClicked: testerBackend.probeIdentity() }
@@ -1147,7 +1159,7 @@ ApplicationWindow {
                         text: testerBackend.uiText("QT_STOP_MOTION")
                         accent: "#a33a3a"
                         Layout.preferredWidth: 100
-                        enabled: testerBackend.canSendMotion
+                        enabled: testerBackend.connected && !testerBackend.listenOnly
                         onClicked: testerBackend.stopMotion()
                     }
                 }

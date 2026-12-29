@@ -122,7 +122,7 @@ ColumnLayout {
                                 palette.windowText: view.textColor
                                 visible: act.modelData.kind === "keepalive" || act.modelData.kind === "latched"
                                 objectName: "panelToggle"
-                                enabled: view.canAct
+                                enabled: view.canAct || checked
                                 text: act.modelData.kind === "latched" ? act.modelData.label : view.model.uiActive
                                 checked: act.modelData.kind === "latched" ? act.modelData.on : card.modelData.active
                                 onToggled: {
@@ -139,7 +139,8 @@ ColumnLayout {
                                 visible: act.modelData.kind === "send" || act.modelData.kind === "stop" || act.modelData.kind === "query" || act.modelData.kind === "image"
                                 objectName: "panelButton"
                                 text: act.modelData.label
-                                enabled: (act.modelData.kind === "query" || act.modelData.kind === "image" ? view.model.canAsk : view.canAct)
+                                enabled: (act.modelData.kind === "query" || act.modelData.kind === "image" ? view.model.canAsk
+                                          : view.canAct || (act.modelData.kind === "stop" && view.model.canStop))
                                     && (act.modelData.enabled === undefined || act.modelData.enabled)
                                 onClicked: {
                                     var si = card.sectionIndex
