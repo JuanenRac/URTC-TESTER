@@ -553,7 +553,14 @@ class SimulatedRack:
             return told(Reply("nack", "none", None, None, status), reason)
         prev = self.last_seq.get(tool)
         if prev is not None and (((seq - prev) & 0xFF) == 0 or ((seq - prev) & 0xFF) >= 128):
-            return told(Reply("ack", "none", tool, None, "retransmission already applied"), "repeat")
+            if target != 0:
+                return told(Reply("ack", "none", tool, None, "retransmission already applied"), "repeat")
+            # an order to switch a heater off is applied whatever its sequence number says; the number already recorded is kept
+            slot = self._find(tool)
+            if slot is not None:
+                self.expired.discard(slot)
+                self.slots[slot].target_c = 0
+            return told(Reply("ack", "set_target", tool, 0, "off order applied"), "repeat")
         last = self.last_accept_ms.get(tool)
         is_off_order = self.off_bypasses_limit and target == 0   # the order that switches a heater off never waits and does not count against the interval
         if not is_off_order and self.min_interval_ms > 0 and last is not None and ((now_ms - last) & 0xFFFFFFFF) < self.min_interval_ms:
