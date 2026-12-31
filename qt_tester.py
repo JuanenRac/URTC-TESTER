@@ -1669,26 +1669,46 @@ class TesterQtBridge(QObject):
             return
         failed = 0
         heads_stopped = False
+        refused_since = getattr(transport, "refused_since", None)   # only a serial adapter can say that it did not transmit
         with self._send_lock:                    # a frame of a plan that was going out goes first, never behind the offs
-            picker = getattr(transport, "picker", None)
-            if picker is not None and picker.mode == MODE_MULTI:
-                # Several heads: every one is put in its safe state, selected or not. The single head frames below only reach a selected head.
+            for attempt in range(1, 4):
+                refusals = getattr(transport, "refusals", 0)
+                failed, heads_stopped = self._send_off_frames(transport)
                 try:
-                    transport.send_frame(*wire.encode_mn_safe_stop(STOP_REASON_HOST_LAPSE))
-                    heads_stopped = True
-                    self._log("ALL_OFF_SENT safe_stop=1")
+                    if refused_since is None or not refused_since(refusals):
+                        break
+                    self._log(f"ALL_OFF_FAILED refused by the adapter, attempt={attempt}")
                 except Exception as exc:
+                    self._log(f"ALL_OFF_FAILED not confirmed {exc}")
                     failed += 1
-                    self._log(f"ALL_OFF_FAILED safe_stop {exc}")
-            for can_id, data in protocol.all_off_frames():
-                try:
-                    transport.send_frame(can_id, data)
-                except Exception as exc:
-                    failed += 1
-                    self._log(f"ALL_OFF_FAILED can_id=0x{can_id:03X} {exc}")
+                    break
+            else:
+                failed, heads_stopped = failed + 1, False   # refused every time: never taken as done
         self._log(f"ALL_OFF_SENT failed={failed}")
         self._stop_failed = bool(failed) and not heads_stopped
         self.changed.emit()
+
+    def _send_off_frames(self, transport) -> tuple[int, bool]:
+        """One pass of the offs: ``(how many could not be sent, the safe stop of every head went out)``."""
+        failed = 0
+        heads_stopped = False
+        picker = getattr(transport, "picker", None)
+        if picker is not None and picker.mode == MODE_MULTI:
+            # Several heads: every one is put in its safe state, selected or not. The single head frames below only reach a selected head.
+            try:
+                transport.send_frame(*wire.encode_mn_safe_stop(STOP_REASON_HOST_LAPSE))
+                heads_stopped = True
+                self._log("ALL_OFF_SENT safe_stop=1")
+            except Exception as exc:
+                failed += 1
+                self._log(f"ALL_OFF_FAILED safe_stop {exc}")
+        for can_id, data in protocol.all_off_frames():
+            try:
+                transport.send_frame(can_id, data)
+            except Exception as exc:
+                failed += 1
+                self._log(f"ALL_OFF_FAILED can_id=0x{can_id:03X} {exc}")
+        return failed, heads_stopped
 
     @Property(str, notify=changed)
     def stopWarning(self) -> str:
