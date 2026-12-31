@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **An adapter that does not transmit is heard:** STOP ALL sends the offs again when a serial adapter refused them, and says so when they never got out. A serial channel the adapter does not open is an error, refused frames are said, a stuck adapter no longer blocks every send, and an unplugged one gives a clear error.
+
 - **An update no longer leaves your data behind:** the settings, your own identifiers, the logs and the test plans now live in a data folder that stays when the program updates itself; what earlier versions kept next to themselves is brought over the first time.
 
 - **A warning before the electromagnet drops what it holds:** disconnecting, changing the tool profile or closing the window while the coil is energised asks first; STOP ALL stays one press away.

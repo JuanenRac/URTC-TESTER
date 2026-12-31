@@ -68,6 +68,33 @@ class StopAllTests(unittest.TestCase):
         self.assertEqual(self.bus.sent, protocol.all_off_frames())
         self.assertEqual(self.bridge.stopWarning, "")
 
+    def _refusing_bus(self, refusing_passes):
+        """A serial adapter that says it did not transmit the first ``refusing_passes`` passes of the offs."""
+        bus = self.bus
+        bus.refusals = 0
+        passes = []
+
+        def refused_since(count, wait=0.06):
+            passes.append(1)
+            if len(passes) <= refusing_passes:
+                bus.refusals += 1
+            return bus.refusals > count
+
+        bus.refused_since = refused_since
+        return passes
+
+    def test_stop_all_sends_the_offs_again_when_the_adapter_refused_them(self):
+        self._refusing_bus(1)
+        self.bridge.stopAllOutputs()
+        self.assertEqual(self.bus.sent, protocol.all_off_frames() * 2)
+        self.assertEqual(self.bridge.stopWarning, "")
+
+    def test_stop_all_refused_every_time_is_not_taken_as_done(self):
+        passes = self._refusing_bus(99)
+        self.bridge.stopAllOutputs()
+        self.assertEqual(len(passes), 3)
+        self.assertNotEqual(self.bridge.stopWarning, "")
+
     def test_the_panel_forgets_what_was_stopped_and_a_moved_control_sends_nothing(self):
         panel = self.bridge.toolPanel
         panel._active.add((0, 0))
