@@ -4,7 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.6.8] - Safe STOP ALL, refused adapters and data kept across updates
+
 ### Fixed
+
+- **The README states the current number of tests (1491).**
 
 - **An adapter that does not transmit is heard:** STOP ALL sends the offs again when a serial adapter refused them, and says so when they never got out. A serial channel the adapter does not open is an error, refused frames are said, a stuck adapter no longer blocks every send, and an unplugged one gives a clear error.
 
