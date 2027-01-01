@@ -887,11 +887,11 @@ _BY_NAME: dict[str, dict] = {
       "id": "temp",
       "type": "number",
       "label": {
-       "key": "testertool.setpoint_0_300",
-       "default": "Setpoint (0-300 C)"
+       "key": "testertool.setpoint_0_310",
+       "default": "Setpoint (0-310 C)"
       },
       "min": 0,
-      "max": 300,
+      "max": 310,
       "default": 200
      },
      {
