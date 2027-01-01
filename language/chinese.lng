@@ -441,6 +441,7 @@ LBL_ERROR_REASON_ESTOP=堆栈的紧急停止帧使工具头进入了安全状态
 LBL_ERROR_REASON_ESTOP_SILENCE=紧急停止的主机停止了发送
 LBL_FEATURES_TEXT=已保存：{stored}  |  生效：{running}  |  支持：{supported}
 LBL_FEATURES_NO_RESPONSE=无应答（固件没有这些功能）
+LBL_FEATURES_READ_FIRST=请先读取电路板的功能：复选框随后会显示当前已启用的项目
 QT_RACK_BENCH=机架试验台（模拟，无需板卡）
 LBL_SLOT=槽位
 LBL_TOOL_ID=工具
@@ -729,6 +730,7 @@ LBL_PLAN_DANGEROUS_REFUSE=拒绝
 QTLOG_PLAN_DANGEROUS_IDS=发送会改变电路板的标识符的计划的选择
 QTLOG_PLAN_DANGEROUS_IDS_NOT_SAVED=无法保存对危险标识符的选择
 QTLOG_PLAN_DANGEROUS_IDS_UNKNOWN=为危险标识符选择的词测试器无法识别
+QTLOG_CONFIG_DAMAGED=设置文件已损坏：将原样保留，修复之前不保存任何内容
 LBL_ESTOP_TIMEOUT=主控静默多久后工具头停止，单位毫秒（0 = 默认 100 毫秒，否则 40 至 500）：
 BTN_ESTOP_TIMEOUT_READ=读取主控静默时间
 BTN_ESTOP_TIMEOUT_WRITE=写入主控静默时间

@@ -442,6 +442,7 @@ LBL_ERROR_REASON_ESTOP=il frame di arresto di emergenza della pila ha portato la
 LBL_ERROR_REASON_ESTOP_SILENCE=il master dell'arresto di emergenza è rimasto in silenzio
 LBL_FEATURES_TEXT=Salvato: {stored}  |  In vigore: {running}  |  Supportato: {supported}
 LBL_FEATURES_NO_RESPONSE=Nessuna risposta (firmware senza queste funzioni)
+LBL_FEATURES_READ_FIRST=Leggi prima le funzioni della scheda: le caselle mostreranno poi ciò che è attivo
 QT_RACK_BENCH=Banco del rack (simulato, senza scheda)
 LBL_SLOT=Slot
 LBL_TOOL_ID=Utensile
@@ -730,6 +731,7 @@ LBL_PLAN_DANGEROUS_REFUSE=Rifiutarlo
 QTLOG_PLAN_DANGEROUS_IDS=Scelta per i piani che inviano un identificatore che cambia la scheda
 QTLOG_PLAN_DANGEROUS_IDS_NOT_SAVED=Impossibile salvare la scelta per gli identificatori pericolosi
 QTLOG_PLAN_DANGEROUS_IDS_UNKNOWN=La parola scelta per gli identificatori pericolosi non è nota al tester
+QTLOG_CONFIG_DAMAGED=Il file delle impostazioni è danneggiato: viene lasciato com'è e non si salva nulla finché non è riparato
 LBL_ESTOP_TIMEOUT=Silenzio del master prima che la testa si fermi, in ms (0 = predefinito 100 ms, altrimenti da 40 a 500):
 BTN_ESTOP_TIMEOUT_READ=Leggi il silenzio del master
 BTN_ESTOP_TIMEOUT_WRITE=Scrivi il silenzio del master

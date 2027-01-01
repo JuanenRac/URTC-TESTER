@@ -24,6 +24,7 @@ TOOL_ID_LAST = 24
 RACK_CEILING_C = 400
 LINK_TIMEOUT_MS = 250
 PREHEAT_MAX_MS = 600_000
+PREHEAT_FORGET_MS = 60_000     # a pre-heat cut without a 0 from the host is forgotten after this long without heat
 COMMAND_MIN_INTERVAL_MS = 20  # two commands for one tool closer than this: the second is held (RACK_COMMAND_MIN_INTERVAL_MS)
 CMD_ACK = 0x81
 CMD_NACK = 0x82
@@ -404,10 +405,12 @@ class SimulatedRack:
     min_interval_ms: int = COMMAND_MIN_INTERVAL_MS  # the least time between two commands accepted for one tool; 0 = no limit
     off_bypasses_limit: bool = True                 # True: an order of target 0 (heater off) is never held back and does not spend the interval (link_watchdog_set_off_bypasses_limit)
     reject_on_preheat_limit: bool = False           # True: a target refused by the longest pre-heat is answered "preheat_limit" (a refusal); False: as before, "applied"
+    refuse_absent_tool: bool = False                # True: a target for a tool that is not racked is answered "tool_absent" (a refusal), as the rack firmware does; False: "applied"
     slots: list[Slot] = field(default_factory=lambda: [Slot() for _ in range(SLOTS)])
     last_rx_ms: int | None = None
     last_seq: dict[int, int] = field(default_factory=dict)
     started_ms: dict[int, int] = field(default_factory=dict)
+    idle_since_ms: dict[int, int] = field(default_factory=dict)   # since when a running pre-heat has had no heat
     last_accept_ms: dict[int, int] = field(default_factory=dict)
     expired: set[int] = field(default_factory=set)
     log: list[str] = field(default_factory=list)
@@ -417,22 +420,23 @@ class SimulatedRack:
     invalid_slots: set[int] = field(default_factory=set)  # slots whose head reads an unassigned jumper value
 
     # -- inventory ----------------------------------------------------------------------------------------------
-    def set_slot(self, slot: int, tool_id: int, serial: int = 0) -> None:
-        """Put a tool (type and, when it said so, serial number) in a slot; a tool can be in one slot only."""
+    def set_slot(self, slot: int, tool_id: int, serial: int = 0, seen: bool = False) -> None:
+        """Put a tool (type and, when it said so, serial number) in a slot; a tool can be in one slot only. ``seen`` is for a reading taken at
+        the slot itself with no serial number: it says nothing about the other slots, so two heads of one type stay where each was read."""
         if not 0 <= slot < SLOTS:
             raise ValueError("slot out of range")
         if tool_id == TOOL_ID_NONE:
             self.slots[slot] = Slot()
-            self.started_ms.pop(slot, None)
-            self.expired.discard(slot)
-            return
-        if tool_id > TOOL_ID_LAST:
-            raise ValueError("not a tool profile")
-        for other, s in enumerate(self.slots):
-            if other != slot and s.occupied and s.tool_id == tool_id and (not serial or s.serial == serial or not s.serial):
-                self.slots[other] = Slot()
-        self.slots[slot] = Slot(True, tool_id, serial & 0xFF, 0)
+        else:
+            if tool_id > TOOL_ID_LAST:
+                raise ValueError("not a tool profile")
+            if not seen or serial:
+                for other, s in enumerate(self.slots):
+                    if other != slot and s.occupied and s.tool_id == tool_id and (not serial or s.serial == serial or not s.serial):
+                        self.slots[other] = Slot()
+            self.slots[slot] = Slot(True, tool_id, serial & 0xFF, 0)
         self.started_ms.pop(slot, None)
+        self.idle_since_ms.pop(slot, None)
         self.expired.discard(slot)
 
     # -- free configuration (jumpers 31) -----------------------------------------------------------------------------
@@ -446,7 +450,7 @@ class SimulatedRack:
         self.free.pop(slot, None)
         self.invalid_slots.discard(slot)
         if tool is not None:
-            self.set_slot(slot, tool, serial)
+            self.set_slot(slot, tool, serial, seen=True)
         else:
             self.set_slot(slot, TOOL_ID_NONE)
             if kind == "free":
@@ -463,7 +467,7 @@ class SimulatedRack:
             return False, "none"
         query, event = resolver.step(now_ms, reply)
         if event in ("resolved", "changed") and resolver.tool is not None:
-            self.set_slot(slot, resolver.tool)
+            self.set_slot(slot, resolver.tool, seen=True)
         elif event == "lost":
             self.set_slot(slot, TOOL_ID_NONE)
         return query, event
@@ -495,6 +499,10 @@ class SimulatedRack:
             self.last_accept_ms.clear()
         lost = self.link_lost(now_ms)
         for i, s in enumerate(self.slots):
+            if s.occupied and (lost or s.target_c == 0) and i in self.started_ms:
+                if now_ms - self.idle_since_ms.setdefault(i, now_ms) >= PREHEAT_FORGET_MS:
+                    self.started_ms.pop(i, None)
+                    self.idle_since_ms.pop(i, None)
             if not s.occupied or s.target_c == 0:
                 continue
             ran_out = self.preheat_max_ms is not None and now_ms - self.started_ms.get(i, now_ms) >= self.preheat_max_ms
@@ -570,7 +578,9 @@ class SimulatedRack:
         self.last_seq[tool] = seq
         slot = self._find(tool)
         if slot is None:
-            return told(Reply("ack", "none", tool, target, "tool not racked: target not applied"), "applied")
+            if target == 0 or not self.refuse_absent_tool:     # nothing is heating: an order to switch off stands
+                return told(Reply("ack", "none", tool, target, "tool not racked: target not applied"), "applied")
+            return told(Reply("nack", "none", tool, None, "tool not racked: target not applied"), "tool_absent")
         if slot in self.expired:
             if target == 0:
                 self.expired.discard(slot)
@@ -578,8 +588,13 @@ class SimulatedRack:
                 if self.reject_on_preheat_limit:
                     return told(Reply("nack", "none", tool, None, "pre-heat limit reached: send 0 or swap the tool"), "preheat_limit")
                 return told(Reply("ack", "none", tool, target, "pre-heat limit reached: send 0 or swap the tool"), "applied")
-        if target > 0 and self.slots[slot].target_c == 0:
-            self.started_ms[slot] = now_ms
+        if target == 0:
+            self.started_ms.pop(slot, None)
+            self.idle_since_ms.pop(slot, None)
+        else:
+            # a clock that is still running goes on: only a 0 from the host, another tool or a long time cold starts a new one
+            self.started_ms.setdefault(slot, now_ms)
+            self.idle_since_ms.pop(slot, None)
         self.slots[slot].target_c = target
         return told(Reply("ack", "set_target", tool, target), "applied")
 

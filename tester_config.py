@@ -59,6 +59,22 @@ SELFTEST_LIMIT_BOUNDS = {"cold_c": (20, 100), "solder_max_c": (100, 600), "print
 AVAILABLE_LANGUAGES = list(LANGUAGES)  # the list every URTC program shares (urtc_ui)
 
 
+def _read_config_file():
+    """The settings as a dict; ``{}`` when there is no file yet; ``None`` when there is one that cannot be read as settings."""
+    if not os.path.isfile(CONFIG_PATH):
+        return {}
+    try:
+        with open(CONFIG_PATH, encoding="utf-8-sig") as f:
+            data = json.load(f)
+    except (OSError, ValueError, RecursionError):    # ValueError: not JSON, not UTF-8, or a number too long to read
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def config_damaged() -> bool:
+    return _read_config_file() is None
+
+
 def load_config():
     """Reads config.json next to this tool - currently just the language
     preference, but a plain dict so future settings can be added here
@@ -66,14 +82,17 @@ def load_config():
     run) or a broken one (manual edit gone wrong) both fall back to an
     empty dict rather than crashing the tool - every read of a key from
     this uses .get() with a sensible default anyway."""
-    if not os.path.isfile(CONFIG_PATH):
-        return {}
+    return _read_config_file() or {}
+
+
+def _keep_damaged_copy() -> None:
     try:
-        with open(CONFIG_PATH, encoding="utf-8-sig") as f:
-            data = json.load(f)
-        return data if isinstance(data, dict) else {}
-    except (OSError, ValueError, RecursionError):    # ValueError: not JSON, not UTF-8, or a number too long to read
-        return {}
+        with open(CONFIG_PATH, "rb") as f:
+            content = f.read()
+        with open(CONFIG_PATH + ".damaged", "wb") as f:
+            f.write(content)
+    except OSError:
+        pass                                          # the file itself stays as it is anyway
 
 
 def selftest_limits(config=None):
@@ -260,8 +279,14 @@ def save_config(updates):
     is a minor inconvenience, not worth crashing over. Written atomically
     (temp file + os.replace()) - a plain open(..., "w") would leave the
     real file truncated or half-written if the process was interrupted
-    mid-write."""
-    current = load_config()
+    mid-write.
+
+    A file that is there but cannot be read as settings (a comma too many after a manual edit) is never overwritten: it holds the trusted
+    keys among other things. A copy is left next to it and nothing is saved until the person repairs or removes it."""
+    current = _read_config_file()
+    if current is None:
+        _keep_damaged_copy()
+        return False
     current.update(updates)
     tmp_path = CONFIG_PATH + ".tmp"
     try:

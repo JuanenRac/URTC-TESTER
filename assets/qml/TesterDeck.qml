@@ -492,11 +492,25 @@ ApplicationWindow {
     // erase) - gated on canUseUtilityPanels instead of
     // canActuateSelectedProfile, since this isn't a per-tool-profile
     // action at all.
+    property string seenFeatures: ""
+    property string seenGains: ""
+    function featureMask() {
+        return (featRamps.checked ? 1 : 0) + (featHealth.checked ? 2 : 0) + (featHsi.checked ? 4 : 0) + (featPid.checked ? 8 : 0) + (featClear.checked ? 16 : 0) + (featComms.checked ? 32 : 0) + (featMagnet.checked && featComms.checked ? 64 : 0) + (featEstop.checked ? 128 : 0)
+    }
+    function featureMaskExt() { return (featHostOnly.checked && featComms.checked ? 1 : 0) + (featAllowUpdate.checked ? 2 : 0) }
+
     function requestUtilityAction(action) {
         if (!testerBackend.canUseUtilityPanels)
             return
         pendingAdvancedAction = action
         advancedConfirm.open()
+    }
+
+    // F12 stops everything from anywhere in the window, a question open on top included.
+    Shortcut {
+        sequence: "F12"
+        context: Qt.ApplicationShortcut
+        onActivated: testerBackend.stopAllOutputs()
     }
 
     header: ToolBar {
@@ -535,6 +549,15 @@ ApplicationWindow {
                     Text { text: testerBackend.uiText("QT_TAGLINE"); color: muted; font.family: "Bahnschrift"; font.pixelSize: 8 }
                 }
                 Item { Layout.fillWidth: true }
+                GameButton {
+                    // in the header, which does not scroll: it is on screen wherever the deck is
+                    objectName: "headerStopAll"
+                    visible: testerBackend.connected && !testerBackend.listenOnly
+                    text: testerBackend.uiText("QT_STOP_ALL_OUTPUTS") + " (F12)"
+                    accent: "#a33a3a"
+                    Layout.preferredWidth: 230
+                    onClicked: testerBackend.stopAllOutputs()
+                }
                 Text { text: testerBackend.status; color: testerBackend.statusColor; font.family: "Bahnschrift"; font.bold: true; font.pixelSize: 11 }
                 Text { visible: testerBackend.busRateText.length > 0; text: testerBackend.busRateText; color: muted; font.family: "Bahnschrift"; font.pixelSize: 10; Layout.maximumWidth: 220; elide: Text.ElideRight }
                 Text { visible: testerBackend.busHealthText.length > 0; text: testerBackend.busHealthText; color: "#ee6b80"; font.bold: true; font.pixelSize: 11; Layout.maximumWidth: 260; elide: Text.ElideRight }
@@ -757,13 +780,6 @@ ApplicationWindow {
                     font.family: "Cascadia Mono"
                     font.bold: true
                     font.pixelSize: 9
-                }
-                GameButton {
-                    visible: testerBackend.connected && !testerBackend.listenOnly
-                    text: testerBackend.uiText("QT_STOP_ALL_OUTPUTS")
-                    accent: "#a33a3a"
-                    Layout.preferredWidth: 200
-                    onClicked: testerBackend.stopAllOutputs()
                 }
                 Text {
                     objectName: "stopWarning"
@@ -1478,8 +1494,40 @@ ApplicationWindow {
                         text: testerBackend.uiText("BTN_WRITE_FEATURES")
                         accent: "#b86a35"
                         Layout.preferredWidth: 260
-                        enabled: testerBackend.canUseUtilityPanels
-                        onClicked: window.requestUtilityAction(function() { testerBackend.writeFeaturesExt((featRamps.checked ? 1 : 0) + (featHealth.checked ? 2 : 0) + (featHsi.checked ? 4 : 0) + (featPid.checked ? 8 : 0) + (featClear.checked ? 16 : 0) + (featComms.checked ? 32 : 0) + (featMagnet.checked && featComms.checked ? 64 : 0) + (featEstop.checked ? 128 : 0), (featHostOnly.checked && featComms.checked ? 1 : 0) + (featAllowUpdate.checked ? 2 : 0)) })
+                        objectName: "featuresWriteButton"
+                        enabled: testerBackend.canUseUtilityPanels && testerBackend.featuresRead
+                        onClicked: window.requestUtilityAction(function() { testerBackend.writeFeaturesExt(window.featureMask(), window.featureMaskExt()) })
+                    }
+                }
+                Text {
+                    // what writing would change, before it is written
+                    objectName: "featuresChange"
+                    text: testerBackend.featuresRead ? testerBackend.featuresChange(window.featureMask(), window.featureMaskExt()) : testerBackend.uiText("LBL_FEATURES_READ_FIRST")
+                    visible: text !== ""
+                    color: "#f7b955"
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                    font.pixelSize: 10
+                }
+                Connections {
+                    target: testerBackend
+                    function onChanged() {
+                        var stored = testerBackend.featuresStored
+                        var key = stored.join(",")
+                        if (key !== window.seenFeatures) {
+                            window.seenFeatures = key
+                            var mask = stored.length ? stored[0] : 0
+                            var ext = stored.length ? stored[1] : 0
+                            var boxes = [featRamps, featHealth, featHsi, featPid, featClear, featComms, featMagnet, featEstop]
+                            for (var i = 0; i < boxes.length; i++) boxes[i].checked = (mask & (1 << i)) !== 0
+                            featHostOnly.checked = (ext & 1) !== 0
+                            featAllowUpdate.checked = (ext & 2) !== 0
+                        }
+                        var gains = testerBackend.pidGains.join(";")
+                        if (gains !== window.seenGains) {
+                            window.seenGains = gains
+                            if (gains !== "") { pidKp.text = testerBackend.pidGains[0]; pidKi.text = testerBackend.pidGains[1]; pidKd.text = testerBackend.pidGains[2] }
+                        }
                     }
                 }
                 Text { text: testerBackend.featuresText; visible: testerBackend.featuresText !== ""; color: muted; wrapMode: Text.WordWrap; Layout.fillWidth: true; font.pixelSize: 10 }
@@ -1599,9 +1647,9 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     spacing: 6
                     Text { text: testerBackend.uiText("LBL_CAN_ID_HEX"); color: muted; font.pixelSize: 10 }
-                    TextField { id: customId; text: "100"; color: textPrimary; Layout.preferredWidth: 80; background: Rectangle { radius: 8; color: panelAlt; border.width: 1; border.color: panelBorder } }
+                    TextField { id: customId; objectName: "customId"; readOnly: testerBackend.customFramePeriodicActive; text: "100"; color: textPrimary; Layout.preferredWidth: 80; background: Rectangle { radius: 8; color: panelAlt; border.width: 1; border.color: panelBorder } }
                     Text { text: testerBackend.uiText("LBL_DATA_BYTES_HEX"); color: muted; font.pixelSize: 10 }
-                    TextField { id: customData; text: ""; color: textPrimary; Layout.fillWidth: true; background: Rectangle { radius: 8; color: panelAlt; border.width: 1; border.color: panelBorder } }
+                    TextField { id: customData; objectName: "customData"; readOnly: testerBackend.customFramePeriodicActive; text: ""; color: textPrimary; Layout.fillWidth: true; background: Rectangle { radius: 8; color: panelAlt; border.width: 1; border.color: panelBorder } }
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -1640,7 +1688,7 @@ ApplicationWindow {
                     interval: Math.max(10, parseInt(customInterval.text) || 100)
                     running: testerBackend.customFramePeriodicActive
                     repeat: true
-                    onTriggered: testerBackend.sendCustomFramePeriodicTick(customId.text, customData.text)
+                    onTriggered: testerBackend.sendCustomFramePeriodicTick()
                 }
                 Text {
                     text: testerBackend.uiText("HELP_SENDS_RAW_FRAME")

@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Sprache-Python-3776AB.svg" alt="Python">
   <img src="https://img.shields.io/badge/UI-Qt%20Quick-38d4e6.svg" alt="Qt Quick">
-  <img src="https://img.shields.io/badge/Tests-1491-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1501-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Protokoll-CAN-yellow.svg" alt="CAN">
 </p>
 
@@ -45,10 +45,10 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.6.8` |
 | Reifegrad | Funktionsfähig |
-| Tests | 1491 (`python -m pytest -q`) |
+| Tests | 1501 (`python -m pytest -q`) |
 | Technik | Python / PySide6 / Qt Quick / live CAN bus diagnostics |
 | Ziel | Der PC der Person, die es benutzt |
-| Auf echter Hardware | Nur simuliert: gegen Emulatoren, Attrappen oder Simulatoren getestet; für diese Version ist kein Lauf auf echter Hardware vermerkt |
+| Auf echter Hardware | Am Prüfplatz mit einer echten Platine über USB-CAN erprobt; spätere Änderungen sind nur mit Attrappen oder einem Simulator getestet |
 
 **Weiter zu:** [Überblick](#-überblick) · [Architektur](#-architektur) · [Funktionen](#-funktionen) · [Sicherheit](#-sicherheit-und-schutz) · [Schnittstellen](#-schnittstellen) · [Schnellstart](#-schnellstart) · [Tests](#-tests) · [Struktur](#-struktur-des-repositorys) · [Verwandte](#-verwandte-projekte)
 
@@ -59,10 +59,10 @@ GPL-3.0-or-later - see LICENSE
 
 | Teil | Status | Was das Repository belegen kann |
 | --- | :---: | --- |
-| Software | 🟡 | Läuft am PC und gegen den Simulator; nie an einer echten Platine ausgeführt. |
-| Oberfläche | 🟡 | Das Fenster läuft und wird gegen eine simulierte Platine geprüft; nicht mit einem echten Adapter probiert. |
+| Software | 🟡 | Läuft am PC und gegen den Simulator; am Prüfplatz mit einer echten Platine erprobt. |
+| Oberfläche | 🟡 | Das Fenster läuft; am Prüfplatz mit echtem Adapter und echter Platine erprobt, die letzten Änderungen nur gegen eine simulierte. |
 | Tests | 🟢 | Die Testsuite besteht bei jedem Push in der CI. |
-| Echte Hardware | 🟠 | Noch kein Lauf an einer echten Platine: der Bankversuch steht noch aus. |
+| Echte Hardware | 🟡 | Am Prüfplatz mit einer echten Platine erprobt; nicht im täglichen Einsatz, die letzten Änderungen wurden darauf nicht wiederholt. |
 | Sprachen und Barrierefreiheit | 🟡 | Oberfläche und Hilfe gibt es in acht Sprachen; die Bedienung per Tastatur und Screenreader wurde nicht getestet |
 | Dokumentation | 🟡 | README in acht Sprachen und Referenzdokumente; die Übersetzungen wurden nicht von Muttersprachlern geprüft. |
 
@@ -226,8 +226,8 @@ Jedes der 25 Profile hat sein eigenes Panel, direkt aus
 
 **Hinweise zur Bedienung (Software-Komfort, keine Sicherheitsfunktionen).**
 
-- **ALLE AUSGÄNGE STOPPEN** (in beiden Fenstern, verfügbar bei bestehender Verbindung und scharfgeschalteten aktiven Prüfungen) sendet jeden bekannten Aus-Befehl - Heizungen, Laser, Bohrmaschine, UV-Lampe, Schichtlüfter, Freigabe des Elektromagneten, einfache Schrittmotoren und Crimper - egal welches Werkzeug eingebaut ist, und stoppt jede Auffrischung. Der Hotend-Lüfter bleibt absichtlich an, weil die Düse noch heiß sein kann. Das ist ein Software-Befehl über den CAN-Bus, kein Notaus: Er wirkt nicht, wenn Bus, Adapter, PC oder Platine ausfallen.
-- Die einmaligen Schweißimpulse, der Pasteimpuls und das Crimpen verlangen auch im klassischen Fenster eine Bestätigung, wie es das Qt-Quick-Steuerpult immer tut.
+- **ALLE AUSGÄNGE STOPPEN** (in der Kopfleiste und mit F12, immer wenn verbunden und nicht im Nur-Mithören-Modus) sendet jeden bekannten Aus-Befehl - Heizungen, Laser, Bohrmaschine, UV-Lampe, Schichtlüfter, Freigabe des Elektromagneten, einfache Schrittmotoren und Crimper - egal welches Werkzeug eingebaut ist, und stoppt jede Auffrischung. Der Hotend-Lüfter bleibt absichtlich an, weil die Düse noch heiß sein kann. Das ist ein Software-Befehl über den CAN-Bus, kein Notaus: Er wirkt nicht, wenn Bus, Adapter, PC oder Platine ausfallen.
+- Die einmaligen Schweißimpulse, der Pasteimpuls und das Crimpen verlangen vor dem Senden eine Bestätigung.
 - Die Bohrmaschine und die UV-Lampe werden wie der Laser und die Heizungen aufgefrischt. Solange die Heizung des 3D-Druckers gehalten wird, enthält ihre 150-ms-Auffrischung 0 Extruderschritte, die die Firmware als Stoppbefehl liest: Eine in diesem Zustand gestartete Extruderbewegung wird innerhalb von 150 ms abgebrochen. Den Extruder daher bei ausgeschalteter Heizung bewegen, bis die Firmware einen Modus bietet, der den Extruder in Ruhe lässt.
 - Port und Busgeschwindigkeit werden für die nächste Sitzung gemerkt (`config.json`), und das Qt-Quick-Steuerpult hat eine eigene Auswahl der Busgeschwindigkeit. Die **automatische Erkennung** hört zuerst nur bei jeder Busgeschwindigkeit zu (auf einem aktiven Bus wird nichts gesendet) und fragt nur dann bei jeder Busgeschwindigkeit nach, wenn der Bus völlig still ist.
 - Der Rohe Bus-Monitor lässt sich auf einige CAN-IDs (**ID-Filter**) und auf Frames mit geänderten Daten (**Nur Änderungen**) beschränken. An einem Bus mit mehreren Werkzeugköpfen (der Multinode-Erweiterung) trägt jede Zeile ihren Knoten (`N03`), `n3 n12` im Filter behält nur die Frames dieser Knoten, und eine Zusammenfassung unter der Tabelle nennt die Frames pro Sekunde und den Busanteil jedes Knotens.
@@ -276,7 +276,7 @@ Nichts davon wurde an einer echten Platine erprobt, und nichts davon ist eine ze
 
 ## 🔌 Schnittstellen
 
-Wie beim Flasher: Ein zeitgestempeltes Sitzungsprotokoll wird automatisch nach `logs/` geschrieben (kann gefahrlos gelöscht werden), und **Debug-Paket exportieren** speichert eine `.zip`-Datei mit dem aktuellen Bildschirmprotokoll plus grundlegender Systemdiagnose (Betriebssystem, Python-Version, aktueller Transport/Port/Busgeschwindigkeit, erkanntes Werkzeug) zur Weitergabe an die Person, die ein Problem am Werkzeugkopf untersucht.
+Der Tester schreibt von sich aus kein Protokoll. **SITZUNG EXPORTIEREN (LOG MIT HASH)** speichert eine `.zip`-Datei in `logs/` mit dem Aktivitätsprotokoll, grundlegender Systemdiagnose (Version, Python, Plattform, Port, Bitrate, Verbindung, erkanntes Werkzeug) und einem Manifest, das das Protokoll über seinen SHA-256 benennt. Das Aktivitätsprotokoll lässt sich auch mit **Protokolle speichern...** als reiner Text speichern.
 
 ### 🤖 Ohne Fenster: Prüfpläne
 
@@ -350,7 +350,7 @@ Der Tester ist aus Gründen der Lesbarkeit in Module nach Zuständigkeit organis
 
 **Wiederholte Befehle**: Ein Befehl, den die Firmware verwirft, wenn er nicht aufgefrischt wird (eine Heizung, eine Bohrmaschine, ein Laser, ein Lüfter), wird standardmäßig alle 150 ms oder im Takt des jeweiligen Werkzeugs wiederholt. `"keepalive"` in `config.json` ändert das: `"interval_ms"` (eine ganze Zahl von 20 bis 200) legt einen Takt für alle fest, und `"single_io_thread": true` wiederholt alle von einem gemeinsamen Thread aus, ein Frame nach dem anderen, statt je einen Thread (standardmäßig aus). Ein Wert außerhalb dieser Grenzen behält den Standard.
 
-**Ein eingeschaltetes Werkzeug erhöhen**: Ein Werkzeug, dessen Befehl wiederholt wird (eine Heizung, eine Bohrmaschine, der Laser), übernimmt den Wert, der beim Einschalten bestätigt wurde. Wird er um mehr als 20 % über diesen Wert erhöht, wird erneut um eine Bestätigung gebeten (Senken fragt nie, und ein Ziehen in kleinen Schritten kann die Grenze nicht umgehen). `"power_guard"` in `config.json` ändert das: `"rise_percent"` (eine ganze Zahl von 0 bis 500) legt den Prozentsatz fest, `"enabled": false` schaltet die Rückfrage aus (standardmäßig an). Ein Wert außerhalb dieser Grenzen behält den Standardwert.
+**Die Leistung eines eingeschalteten Werkzeugs ändern**: Ein Werkzeug, dessen Befehl wiederholt wird (eine Heizung, eine Bohrmaschine, der Laser), übernimmt den Wert, der beim Einschalten bestätigt wurde. Wird er um mehr als 10 % dieses Werts erhöht oder gesenkt, wird erneut um eine Bestätigung gebeten (Ausschalten fragt nie, und ein Ziehen in kleinen Schritten kann die Grenze nicht umgehen). `"power_guard"` in `config.json` ändert das: `"rise_percent"` (eine ganze Zahl von 0 bis 500) legt den Prozentsatz fest, `"enabled": false` schaltet die Rückfrage aus (standardmäßig an). Ein Wert außerhalb dieser Grenzen behält den Standardwert.
 
 **Ein Bus mit gemischten Geschwindigkeiten**: Ein Kopf mit einer anderen Geschwindigkeit als der Bus ist nicht zu hören und kann seine Geschwindigkeit daher nicht angeben; der Tester erkennt den Bus an seinen Symptomen und zeigt eine Warnung: die Fehlerzähler oder ein Bus-off der gehörten Köpfe (Gesundheitsframe `0x1B8`), eine Suche bei allen Geschwindigkeiten, die niemanden findet, oder ein Kopf, der bekanntermaßen für 500 kbit/s gebaut ist. `"bus_health"` in `config.json` legt die Schwellen fest: `"tec_warn"`, `"rec_warn"` und `"bus_off_warn"` (ganze Zahlen von 1 bis 255; standardmäßig 96, 96 und 1) und `"legacy_heads"` (die Namen oder Seriennummern der für 500 kbit/s gebauten Köpfe). Ein Wert außerhalb der Grenzen behält den Standardwert. Mit simulierten Bussen getestet; nichts ist auf einem echten Bus gelaufen.
 
@@ -386,7 +386,7 @@ Welche Versionen der URTC-Programme zusammenarbeiten und welche Protokollversion
 
 ## 🧪 Tests
 
-Die Suite hat 1491 Tests (`python -m pytest -q`; mit Qt auf einem Rechner ohne Bildschirm `QT_QPA_PLATFORM=offscreen`; die, die PySide6 brauchen, werden ohne übersprungen): die CAN-Nutzdaten-Kodierer und -Dekodierer jeder Werkzeugfamilie, die SLCAN- und SocketCAN-Transporte gegen Attrappen, die Identitätsabfrage, der Selbsttest, die Watchdog-Keepalives, die Busgesundheitsprüfung, die Testpläne und der Modus ohne Fenster, der Sitzungsexport mit seinem Hash, die Sprachdateien und die Qt-Quick-Panels. Vier Skripte im Wurzelverzeichnis (`verify_qt_*.py`) steuern die Qt-Quick-Panels mit einer echten Qt-Ereignisschleife durchgängig an. Die CI führt außerdem `ruff check`, `python -m mypy` und `tools/ci_validate.py` aus. Nichts davon lief gegen eine echte Platine.
+Die Suite hat 1501 Tests (`python -m pytest -q`; mit Qt auf einem Rechner ohne Bildschirm `QT_QPA_PLATFORM=offscreen`; die, die PySide6 brauchen, werden ohne übersprungen): die CAN-Nutzdaten-Kodierer und -Dekodierer jeder Werkzeugfamilie, die SLCAN- und SocketCAN-Transporte gegen Attrappen, die Identitätsabfrage, der Selbsttest, die Watchdog-Keepalives, die Busgesundheitsprüfung, die Testpläne und der Modus ohne Fenster, der Sitzungsexport mit seinem Hash, die Sprachdateien und die Qt-Quick-Panels. Vier Skripte im Wurzelverzeichnis (`verify_qt_*.py`) steuern die Qt-Quick-Panels mit einer echten Qt-Ereignisschleife durchgängig an. Die CI führt außerdem `ruff check`, `python -m mypy` und `tools/ci_validate.py` aus. Nichts davon lief gegen eine echte Platine.
 
 ### Betrieb und Werkzeuge
 
@@ -458,7 +458,7 @@ Die kommentierte Liste jeder Quelldatei, eine Zeile je Datei, steht in [docs/SOU
 
 Der Nachweisvertrag dieses Testers - was als bestanden, fehlgeschlagen oder unbestimmt zählt, warum ein fehlender Nachweis immer unbestimmt und nie bestanden bedeutet und warum er selbst keine Berechtigung zum Flashen von Firmware erteilt - ist in [docs/INTEGRATION_CONTRACT.md](docs/INTEGRATION_CONTRACT.md) dokumentiert.
 
-- **Nicht gegen echte Hardware getestet.** Jedes Teil - die Transportschicht, die Behandlung der CAN-IDs und des Byte-Layouts, das Timing der Watchdog-Auffrischung - wurde isoliert geprüft (simulierte Frames, wo relevant ein echter Subprozess für das Timing), aber die Umgebung, die dies gebaut hat, hat keinen USB-Zugriff. Behandeln Sie eine erste echte Sitzung mit derselben Vorsicht, die das README des Flashers verlangt.
+- **Am Prüfplatz erprobt, nicht im täglichen Einsatz.** Das Werkzeug wurde am Prüfplatz mit einer echten Platine erprobt; was sich seitdem geändert hat, ist nur isoliert geprüft (simulierte Frames, eine simulierte Platine). Gehen Sie eine erste Sitzung so vorsichtig an, wie es die README des Flashers verlangt.
 - **Ein Werkzeugpanel nach dem anderen, gewollt**, keine aktuelle Einschränkung, die später entfernt werden soll - den Grund nennt die Einleitung oben.
 - **Die globalen LED-Farben sind eine direkte Übersteuerung**, kein Rücklesen in Echtzeit - es gibt keine Telemetrie darüber, was die Status- und Ring-LEDs gerade tatsächlich anzeigen, nur darüber, was zuletzt befohlen wurde.
 - **Das Wärmebild der Thermischen Inspektion wird auf Abruf geholt, nicht als Live-Strom.** Ein vollständiges Bild zu lesen bedeutet, alle 48 Blöcke nacheinander über CAN abzufragen (im ungünstigsten Fall bei der Auflösung des MLX90640/MLX90642); das kann einige Sekunden dauern, und das CAN-Protokoll dieses Testers kennt keinen Dauersendemodus, der es schneller machen würde.

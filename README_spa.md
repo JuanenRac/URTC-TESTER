@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Lenguaje-Python-3776AB.svg" alt="Python">
   <img src="https://img.shields.io/badge/UI-Qt%20Quick-38d4e6.svg" alt="Qt Quick">
-  <img src="https://img.shields.io/badge/Tests-1491-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1501-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Protocolo-CAN-yellow.svg" alt="CAN">
 </p>
 
@@ -45,10 +45,10 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versión | `0.6.8` |
 | Madurez | Funcional |
-| Tests | 1491 (`python -m pytest -q`) |
+| Tests | 1501 (`python -m pytest -q`) |
 | Tecnología | Python / PySide6 / Qt Quick / live CAN bus diagnostics |
 | Destino | El PC de quien lo usa |
-| En hardware real | Solo simulado: probado con emuladores, dobles de prueba o simuladores; no consta ninguna ejecución en hardware real para esta versión |
+| En hardware real | Probado en banco con una placa real por USB-CAN; los cambios posteriores solo están probados con dobles de prueba o un simulador |
 
 **Ir a:** [Resumen](#-resumen) · [Arquitectura](#-arquitectura) · [Funciones](#-funciones) · [Seguridad](#-seguridad-y-protección) · [Interfaces](#-interfaces) · [Inicio rápido](#-inicio-rápido) · [Pruebas](#-pruebas) · [Estructura](#-estructura-del-repositorio) · [Relacionados](#-proyectos-relacionados)
 
@@ -59,10 +59,10 @@ GPL-3.0-or-later - see LICENSE
 
 | Parte | Estado | Lo que el repositorio puede demostrar |
 | --- | :---: | --- |
-| Software | 🟡 | Funciona en un PC y contra el simulador; nunca se ha usado con una placa real. |
-| Interfaz | 🟡 | La ventana funciona y se comprueba contra una placa simulada; no se ha probado con un adaptador real. |
+| Software | 🟡 | Funciona en un PC y contra el simulador; probado en banco con una placa real. |
+| Interfaz | 🟡 | La ventana funciona; probada en banco con un adaptador y una placa reales, los últimos cambios solo contra una simulada. |
 | Pruebas | 🟢 | La batería de pruebas pasa en la CI en cada subida. |
-| Hardware real | 🟠 | Aún no se ha ejecutado con una placa real: la prueba de banco sigue pendiente. |
+| Hardware real | 🟡 | Probado en banco con una placa real; no está en uso diario y los últimos cambios no se han repetido en ella. |
 | Idiomas y accesibilidad | 🟡 | La interfaz y su ayuda están en ocho idiomas; el uso con teclado y lector de pantalla no se ha probado |
 | Documentación | 🟡 | README en ocho idiomas y documentos de referencia; las traducciones no las ha revisado ningún hablante nativo. |
 
@@ -349,8 +349,8 @@ que es un envío simple de una vez.
 
 **Notas de comodidad (utilidades de software, no funciones de seguridad).**
 
-- **PARAR TODAS LAS SALIDAS** (en ambas ventanas, disponible con la conexión hecha y las comprobaciones activas armadas) envía todas las órdenes de apagado conocidas - calefactores, láser, taladro, lámpara UV, ventilador de capa, liberación del electroimán, motores paso a paso simples y crimpadora - sea cual sea la herramienta instalada, y detiene todos los refrescos. El ventilador del hotend se deja encendido a propósito, porque la boquilla puede seguir caliente. Es una orden de software enviada por el bus CAN, no una parada de emergencia: no puede actuar si falla el bus, el adaptador, el PC o la placa.
-- Los pulsos de soldadura de un solo disparo, el pulso de pasta y el crimpado piden confirmación también en la ventana clásica, como siempre hace el panel de Qt Quick.
+- **PARAR TODAS LAS SALIDAS** (en la barra superior y con F12, siempre que haya conexión y no esté en modo de solo escucha) envía todas las órdenes de apagado conocidas - calefactores, láser, taladro, lámpara UV, ventilador de capa, liberación del electroimán, motores paso a paso simples y crimpadora - sea cual sea la herramienta instalada, y detiene todos los refrescos. El ventilador del hotend se deja encendido a propósito, porque la boquilla puede seguir caliente. Es una orden de software enviada por el bus CAN, no una parada de emergencia: no puede actuar si falla el bus, el adaptador, el PC o la placa.
+- Los pulsos de soldadura de un solo disparo, el pulso de pasta y el crimpado piden confirmación antes de enviarse.
 - El taladro y la lámpara UV se refrescan igual que el láser y los calefactores. Mientras se mantiene el calefactor de la impresora 3D, su refresco de 150 ms lleva 0 pasos de extrusor, que el firmware lee como orden de parada: un movimiento del extrusor iniciado en ese estado se cancela en 150 ms, así que mueve el extrusor con el calefactor apagado hasta que el firmware ofrezca un modo que lo deje en paz.
 - El puerto y la velocidad se recuerdan para la próxima sesión (`config.json`) y el panel de Qt Quick tiene su propio selector de velocidad. La **autodetección** primero solo escucha a cada velocidad (no se transmite nada en un bus vivo) y solo pregunta a cada velocidad cuando el bus está completamente en silencio.
 - El Monitor de bus en bruto se puede limitar a algunos ID CAN (**Filtro de ID**) y a las tramas cuyos datos cambiaron (**Solo cambios**). En un bus con varios cabezales (la extensión multinodo) cada fila lleva su nodo (`N03`), `n3 n12` en el filtro deja solo las tramas de esos nodos y un resumen bajo la tabla da las tramas por segundo y la parte del bus de cada nodo.
@@ -399,12 +399,7 @@ Nada de esto se ha probado en una placa real y nada es una función de seguridad
 
 ## 🔌 Interfaces
 
-Igual que el flasher: un registro de sesión con marca de tiempo se
-escribe automáticamente en `logs/` (seguro de borrar),
-y **Exportar Paquete de Depuración** guarda un `.zip` con el registro
-actual en pantalla más diagnósticos básicos del sistema (SO, versión de
-Python, transporte/puerto/velocidad de bus actual, herramienta detectada) para
-entregar a quien esté depurando un problema de cabezal de herramienta.
+El tester no escribe ningún registro por su cuenta. **EXPORTAR SESIÓN (REGISTRO CON HASH)** guarda en `logs/` un `.zip` con el registro de actividad, diagnósticos básicos del sistema (versión, Python, plataforma, puerto, velocidad, conexión, herramienta detectada) y un manifiesto que nombra el registro por su SHA-256. El registro de actividad también se puede guardar como texto plano con **Guardar registros...**.
 
 ### 🤖 Sin ventana: planes de prueba
 
@@ -479,7 +474,7 @@ El tester está organizado en módulos por responsabilidad, puramente por legibi
 
 **Órdenes repetidas**: una orden que el firmware descarta si no se refresca (un calentador, un taladro, un láser, un ventilador) se repite cada 150 ms por defecto, o al periodo de su propia herramienta. `"keepalive"` en `config.json` lo cambia: `"interval_ms"` (un entero de 20 a 200) fija un periodo para todas, y `"single_io_thread": true` las repite todas desde un hilo compartido, una trama cada vez, en lugar de un hilo cada una (apagado por defecto). Un valor fuera de esos límites mantiene el valor por defecto.
 
-**Subir una herramienta encendida**: una herramienta cuya orden se repite (un calentador, un taladro, el láser) toma el valor que se confirmó al encenderla. Subirla más de un 20 % sobre ese valor pide una nueva confirmación (bajar nunca la pide, y arrastrar en pasos pequeños no permite pasar el límite). `"power_guard"` en `config.json` lo cambia: `"rise_percent"` (un entero de 0 a 500) fija el porcentaje y `"enabled": false` apaga la pregunta (encendida por defecto). Un valor fuera de esos límites mantiene el valor por defecto.
+**Cambiar la potencia de una herramienta encendida**: una herramienta cuya orden se repite (un calentador, un taladro, el láser) toma el valor que se confirmó al encenderla. Cambiarla más de un 10 % de ese valor, hacia arriba o hacia abajo, pide una nueva confirmación (apagar nunca la pide, y arrastrar en pasos pequeños no permite pasar el límite). `"power_guard"` en `config.json` lo cambia: `"rise_percent"` (un entero de 0 a 500) fija el porcentaje y `"enabled": false` apaga la pregunta (encendida por defecto). Un valor fuera de esos límites mantiene el valor por defecto.
 
 **Un bus que mezcla velocidades**: un cabezal a otra velocidad que el bus no se oye, así que no puede declarar su velocidad; el tester reconoce el bus por sus síntomas y muestra un aviso: los contadores de error o un bus-off de los cabezales que se oyen (trama de salud `0x1B8`), una búsqueda a todas las velocidades que no encuentra a nadie, o un cabezal que se sabe hecho para 500 kbit/s. `"bus_health"` en `config.json` fija los umbrales: `"tec_warn"`, `"rec_warn"` y `"bus_off_warn"` (enteros de 1 a 255; 96, 96 y 1 por defecto) y `"legacy_heads"` (los nombres o números de serie de los cabezales hechos para 500 kbit/s). Un valor fuera de los límites mantiene el valor por defecto. Probado con buses simulados; nada ha corrido en un bus real.
 
@@ -514,7 +509,7 @@ Qué versiones de los programas de URTC funcionan juntas, y qué versión del pr
 
 ## 🧪 Pruebas
 
-La suite tiene 1491 pruebas (`python -m pytest -q`; con Qt en un equipo sin pantalla, `QT_QPA_PLATFORM=offscreen`; las que necesitan PySide6 se omiten sin él): los codificadores y decodificadores de carga CAN de cada familia de herramientas, los transportes SLCAN y SocketCAN contra simulados, la sonda de identidad, el autotest, los reenvíos de vigilancia, la comprobación de salud del bus, los planes de prueba y el modo sin ventana, la exportación de sesión con su hash, los archivos de idioma y los paneles Qt Quick. Cuatro scripts en la raíz (`verify_qt_*.py`) manejan los paneles Qt Quick de extremo a extremo con un bucle de eventos Qt real. La CI ejecuta además `ruff check`, `python -m mypy` y `tools/ci_validate.py`. Nada de esto se ha ejecutado contra una placa real.
+La suite tiene 1501 pruebas (`python -m pytest -q`; con Qt en un equipo sin pantalla, `QT_QPA_PLATFORM=offscreen`; las que necesitan PySide6 se omiten sin él): los codificadores y decodificadores de carga CAN de cada familia de herramientas, los transportes SLCAN y SocketCAN contra simulados, la sonda de identidad, el autotest, los reenvíos de vigilancia, la comprobación de salud del bus, los planes de prueba y el modo sin ventana, la exportación de sesión con su hash, los archivos de idioma y los paneles Qt Quick. Cuatro scripts en la raíz (`verify_qt_*.py`) manejan los paneles Qt Quick de extremo a extremo con un bucle de eventos Qt real. La CI ejecuta además `ruff check`, `python -m mypy` y `tools/ci_validate.py`. Nada de esto se ha ejecutado contra una placa real.
 
 ### Operación y herramientas
 
@@ -589,13 +584,7 @@ nunca pass, y por qué no otorga por sí misma autoridad para grabar
 firmware - está documentado en
 [docs/INTEGRATION_CONTRACT.md](docs/INTEGRATION_CONTRACT.md).
 
-- **No probado contra hardware real.** Cada pieza aquí - la capa de
-  transporte, el manejo de ID CAN/disposición de bytes, la temporización
-  de keepalive del perro guardián - se comprobó de forma aislada (tramas
-  simuladas, un subproceso real para la temporización donde aplica)
-  pero el entorno que construyó esto no tiene acceso USB. Trata una
-  primera sesión real con la misma precaución que pide el propio README
-  del flasher.
+- **Probado en banco, no en uso diario.** La herramienta se probó en banco con una placa real; lo que ha cambiado desde entonces está comprobado de forma aislada (tramas simuladas, una placa simulada). Trata una primera sesión con la misma precaución que pide el README del flasher.
 - **Un panel de herramienta a la vez, por diseño**, no una limitación
   actual a eliminar más adelante - ver la introducción de arriba para
   el motivo.

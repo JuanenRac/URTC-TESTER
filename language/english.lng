@@ -441,6 +441,7 @@ LBL_ERROR_REASON_ESTOP=the emergency stop frame of the stack put the head in its
 LBL_ERROR_REASON_ESTOP_SILENCE=the master of the emergency stop fell silent
 LBL_FEATURES_TEXT=Stored: {stored}  |  In force: {running}  |  Supported: {supported}
 LBL_FEATURES_NO_RESPONSE=No answer (firmware without these functions)
+LBL_FEATURES_READ_FIRST=Read the functions of the board first: the boxes then show what is on now
 QT_RACK_BENCH=Rack bench (simulated, no board)
 LBL_SLOT=Slot
 LBL_TOOL_ID=Tool
@@ -729,6 +730,7 @@ LBL_PLAN_DANGEROUS_REFUSE=Refuse it
 QTLOG_PLAN_DANGEROUS_IDS=Choice for plans that send an identifier that changes the board
 QTLOG_PLAN_DANGEROUS_IDS_NOT_SAVED=The choice for dangerous identifiers could not be saved
 QTLOG_PLAN_DANGEROUS_IDS_UNKNOWN=The word for dangerous identifiers is not one the tester knows
+QTLOG_CONFIG_DAMAGED=The settings file is damaged: it is kept as it is and nothing is saved until it is repaired
 LBL_ESTOP_TIMEOUT=Silence of the master before the head stops, in ms (0 = default 100 ms, otherwise 40 to 500):
 BTN_ESTOP_TIMEOUT_READ=Read the silence of the master
 BTN_ESTOP_TIMEOUT_WRITE=Write the silence of the master

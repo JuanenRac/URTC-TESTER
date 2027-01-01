@@ -67,21 +67,14 @@ def _run() -> None:
     # --- each tick sends silently (no new log line) ---
     logs_before = len(bridge._logs)
     for _ in range(5):
-        bridge.sendCustomFramePeriodicTick("200", "AA")
+        bridge.sendCustomFramePeriodicTick()
     assert transport.sent[-1] == (0x200, bytes([0xAA]))
     assert len(bridge._logs) == logs_before, "periodic ticks must stay silent on an ordinary successful send"
 
-    # --- a tick with now-invalid fields logs once on the transition, then stays silent ---
-    bridge.sendCustomFramePeriodicTick("zzz", "AA")
-    after_first_bad_tick = len(bridge._logs)
-    assert any("CUSTOM_FRAME_PERIODIC_SKIPPING" in line for line in bridge._logs)
-    bridge.sendCustomFramePeriodicTick("zzz", "AA")
-    bridge.sendCustomFramePeriodicTick("zzz", "AA")
-    assert len(bridge._logs) == after_first_bad_tick, "repeated bad ticks must not spam the log"
-
-    # --- recovering back to valid fields logs the resume transition once ---
-    bridge.sendCustomFramePeriodicTick("200", "BB")
-    assert any("CUSTOM_FRAME_PERIODIC_RESUMING" in line for line in bridge._logs)
+    # --- the confirmed frame is what repeats: a change is applied by turning the repetition on again ---
+    bridge.setCustomFramePeriodic(False, "200", "AA", "50")
+    bridge.setCustomFramePeriodic(True, "200", "BB", "50")
+    bridge.sendCustomFramePeriodicTick()
     assert transport.sent[-1] == (0x200, bytes([0xBB]))
 
     # --- toggle-off flips the flag back, Timer's running binding follows it ---

@@ -1,17 +1,17 @@
 {
   "format": 1,
-  "urtc_common_version": "0.3.9",
+  "urtc_common_version": "0.4.0",
   "catalog": "spec/i18n/catalog/tester.json",
-  "catalog_sha256": "f9d918d3c1d32866d1524b59f195db53819836e9fd27f16c93afea2b98877030",
+  "catalog_sha256": "074f99be87e984c83684dd9f785bd0add35d590c191f065b7b1c7622db1e6d06",
   "files": {
-    "language/chinese.lng": "d6af588f254b1a7b014091233813e705d7cd3869917e7d0744d277adce05274d",
-    "language/english.lng": "3e2a3e41a11441b016f22d17dd17e5e2df41cb09cb59209e80373d44d20dd095",
-    "language/french.lng": "2dba21b46091db34feadee9bf1c9add40594144ccd411cf09640a4806e3445d5",
-    "language/german.lng": "3e7e32b3803bd0dc4686a09aa861220c8004c0d4c95bfe5772ecb44560171528",
-    "language/italian.lng": "77b91418be7e5508da52573f92b08dbc6066af89dcfec85e3c13a58ad29e1fbb",
-    "language/japanese.lng": "dd2fbef42d04d1f36d2183414a8777e27ad94f5617102f13bf6c241c21e8ad77",
-    "language/portuguese.lng": "ca687e14d7dc9666e77f5f9c00d7fc78054e79addeb9f7aee9bce05289e266e3",
-    "language/spanish.lng": "b0a721549e6317f968f8d4f34bbc9aa77676b31bced6bd63681d199a4cb47873",
+    "language/chinese.lng": "178c6b45404fe4ea34e4ec351aec59af2cc704667bc564df1b02fa23fd49448b",
+    "language/english.lng": "8fc23f4ea3dcc48a63eb7d168fcd21def9fd37c2ac35ad250a50f7bf7a4802eb",
+    "language/french.lng": "9cd3a3acfe6ac1d0b97605bb12aa4991c417f034facb2f6666dcf22c88c40fa7",
+    "language/german.lng": "890562c3d25858a9092e64c3774a807af50be997cb79c99471a7549376c1cb11",
+    "language/italian.lng": "41290005e8c5b114a6516f6ef7aed7ee110de5dbe7b4a4ac82589522367e93a1",
+    "language/japanese.lng": "8a45aff737b8145d0599d87dc04ff87cfa4e4a01d2d579a5cf20634e49f2c294",
+    "language/portuguese.lng": "f78edec82d36a4c158cab441b659ed0eadc7ccaec103fa53037f91036e2b3ca6",
+    "language/spanish.lng": "1400cde72f9ba41e29b3448879c5c6245652f8b4ed3d465673a5ba9f571a327a",
     "tests/test_i18n_generated.py": "2dbb1740abb41abb5dca047084ac545d4cb403687e599550a73e4e1174c1ce87"
   }
 }

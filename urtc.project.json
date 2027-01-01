@@ -14,11 +14,11 @@
   ],
   "deployment_target": "user-pc",
   "maturity": "functional",
-  "evidence": "simulator",
+  "evidence": "bench",
   "family": "URTC Tool Platform",
   "parent": "URTC",
   "build": "Standalone Python desktop tool. pip install -r requirements.txt; it starts the Qt Quick diagnostics deck.",
-  "notes": "Live CAN-bus diagnostic tool including CSV export of live graphs, exercised only against fake transports and never against a real board. The Qt Quick deck is the only interface and starts in listen-only mode. Every output the screens send goes through the encoders in advanced_protocol.py, which reject out-of-range values instead of clamping them.",
+  "notes": "Live CAN-bus diagnostic tool including CSV export of live graphs, tried on a bench with a real board over USB-CAN; what changed since then has not been run on a board and is exercised against fake transports only. The Qt Quick deck is the only interface and starts in listen-only mode. Every output the screens send goes through the encoders in advanced_protocol.py, which reject out-of-range values instead of clamping them.",
   "native_version": {
     "file": "tester_config.py",
     "pattern": "TESTER_VERSION\\s*=\\s*\"(\\d+)\\.(\\d+)\\.(\\d+)\""
