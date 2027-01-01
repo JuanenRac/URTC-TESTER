@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- - The shared code and texts copied from URTC-COMMON are up to date with its latest changes.
+
 ### Fixed
 
 - **STOP ALL is in sight:** the button is in the header bar, which does not scroll, and F12 stops everything from anywhere in the window, a question on top included.
