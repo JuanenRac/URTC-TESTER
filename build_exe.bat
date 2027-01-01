@@ -40,10 +40,13 @@ echo.
 echo [2/6] Cleaning previous build...
 REM Clean slate before compiling - see build_exe.sh for the reasoning.
 if exist build rmdir /s /q build
-if exist dist (
-    rmdir /s /q dist
-    if exist dist (
-        echo       ERROR: couldn't remove dist\ - is URTC_Tester.exe currently running?
+REM Only what this script writes goes: dist\ also keeps prepared releases.
+if exist dist\language rmdir /s /q dist\language
+if exist dist\plans rmdir /s /q dist\plans
+if exist dist\URTC_Tester.exe (
+    del /f /q dist\URTC_Tester.exe
+    if exist dist\URTC_Tester.exe (
+        echo       ERROR: couldn't remove dist\URTC_Tester.exe - is it currently running?
         echo       Close it first, then run this script again.
         %KEEP_OPEN%
         exit /b 1
@@ -131,6 +134,11 @@ if exist language (
     if not exist dist\language mkdir dist\language
     xcopy /e /i /y language dist\language >nul
     echo       Copied language\ into dist\language\
+)
+if exist plans (
+    if not exist dist\plans mkdir dist\plans
+    xcopy /e /i /y plans dist\plans >nul
+    echo       Copied plans\ into dist\plans\
 )
 REM README.md and LICENSE: read directly by the Help menu's Readme/License
 REM entries (tester_config.base_dir - next to the .exe, same reasoning as

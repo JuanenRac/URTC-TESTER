@@ -442,6 +442,7 @@ LBL_ERROR_REASON_ESTOP=der Not-Halt-Frame des Stapels hat den Kopf in den sicher
 LBL_ERROR_REASON_ESTOP_SILENCE=der Master des Not-Halts ist verstummt
 LBL_FEATURES_TEXT=Gespeichert: {stored}  |  Wirksam: {running}  |  Unterstützt: {supported}
 LBL_FEATURES_NO_RESPONSE=Keine Antwort (Firmware ohne diese Funktionen)
+LBL_FEATURES_READ_FIRST=Lesen Sie zuerst die Funktionen der Platine: Die Kästchen zeigen dann, was gerade eingeschaltet ist
 QT_RACK_BENCH=Rack-Prüfstand (simuliert, ohne Platine)
 LBL_SLOT=Platz
 LBL_TOOL_ID=Werkzeug
@@ -730,6 +731,7 @@ LBL_PLAN_DANGEROUS_REFUSE=Ablehnen
 QTLOG_PLAN_DANGEROUS_IDS=Auswahl für Pläne, die eine Kennung senden, die die Platine ändert
 QTLOG_PLAN_DANGEROUS_IDS_NOT_SAVED=Die Auswahl für gefährliche Kennungen konnte nicht gespeichert werden
 QTLOG_PLAN_DANGEROUS_IDS_UNKNOWN=Das Wort für gefährliche Kennungen ist dem Tester unbekannt
+QTLOG_CONFIG_DAMAGED=Die Einstellungsdatei ist beschädigt: Sie bleibt unverändert, und bis zur Reparatur wird nichts gespeichert
 LBL_ESTOP_TIMEOUT=Schweigen des Masters, bevor der Kopf stoppt, in ms (0 = Standard 100 ms, sonst 40 bis 500):
 BTN_ESTOP_TIMEOUT_READ=Schweigen des Masters lesen
 BTN_ESTOP_TIMEOUT_WRITE=Schweigen des Masters schreiben

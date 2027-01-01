@@ -277,6 +277,10 @@ class TesterQtBridge(QObject):
         self._vacuum_adc = 0
         self._vacuum_detected = False
         self._features_supported_ext = 0   # the switches of the second byte of the map that the head said it has
+        self._features_stored: tuple[int, int] | None = None   # what this board keeps, once read: nothing is written before
+        self._features_running: tuple[int, int] = (0, 0)
+        self._pid_gains: list[str] = []
+        self._custom_periodic_frame: tuple[int, bytes] | None = None   # the confirmed frame that repeats
         self._scan_probe_impact_count = 0
         self._scan_probe_last_impact = ""
         # Real, tool-independent utility panel state - one string per
@@ -337,6 +341,8 @@ class TesterQtBridge(QObject):
         self._planLine.connect(self._on_plan_line)
         self._planDone.connect(self._on_plan_done)
         self.scanPorts()
+        if tester_config.config_damaged():
+            self._log("CONFIG_DAMAGED")
 
     @Property(QObject, constant=True)
     def toolPanel(self) -> QObject:
@@ -1292,6 +1298,7 @@ class TesterQtBridge(QObject):
                 self._version_patch_frame = None
                 self._passive_frames = []
                 self._passive_summary = ""
+                self._forget_board_readings()
                 self._set_state(status="DISCONNECTED")
                 self._log("TRANSPORT_DISCONNECTED")
             return
@@ -1532,15 +1539,17 @@ class TesterQtBridge(QObject):
 
     @Slot()
     def refreshPlans(self) -> None:
-        folder = os.path.join(tester_config.data_dir, "plans")
         found: list[dict[str, object]] = []
         problems: list[str] = []
-        try:
-            names = sorted(name for name in os.listdir(folder) if name.lower().endswith(".json"))
-        except OSError:
-            names = []
-        for file_name in names:
-            path = os.path.join(folder, file_name)
+        files: dict[str, str] = {}
+        # the plans shipped next to the packaged program first, then the person's own (a file of the same name wins)
+        shipped = [os.path.join(tester_config.base_dir, "plans")] if getattr(sys, "frozen", False) else []
+        for folder in (*shipped, os.path.join(tester_config.data_dir, "plans")):
+            try:
+                files.update({name: os.path.join(folder, name) for name in os.listdir(folder) if name.lower().endswith(".json")})
+            except OSError:
+                continue
+        for file_name, path in sorted(files.items()):
             try:
                 plan = tester_plan.load_plan(path)
             except tester_plan.PlanError as exc:
@@ -1814,6 +1823,49 @@ class TesterQtBridge(QObject):
             return
         self._run_query("features", (extras.CAN_ID_FEATURES_RESP, extras.FEATURES_QUERY_EXTENDED), extras.CAN_ID_FEATURES_RESP, extras.decode_features)
 
+    def _forget_board_readings(self) -> None:
+        """What was read belongs to the board that was connected then."""
+        self._query_texts = {key: "" for key in self._query_texts}
+        self._features_stored = None
+        self._features_running = (0, 0)
+        self._features_supported_ext = 0
+        self._pid_gains = []
+
+    @Property(bool, notify=changed)
+    def featuresRead(self) -> bool:
+        return self._features_stored is not None
+
+    @Property("QVariantList", notify=changed)
+    def featuresStored(self) -> list:
+        """The two bytes of switches the board keeps (empty until read): the check boxes start from them."""
+        return [] if self._features_stored is None else list(self._features_stored)
+
+    @Property("QVariantList", notify=changed)
+    def pidGains(self) -> list:
+        return list(self._pid_gains)
+
+    @Slot(int, int, result=str)
+    def featuresChange(self, mask: int, mask_ext: int) -> str:
+        """What writing these boxes would change, as +NAME and -NAME ("" when nothing was read or nothing changes)."""
+        if self._features_stored is None:
+            return ""
+        stored, stored_ext = self._features_stored
+        wanted_ext = int(mask_ext) & self._features_supported_ext
+        changes = [sign + name for table, new, old in ((extras.FEATURE_NAMES, int(mask), stored), (extras.FEATURE_EXT_NAMES, wanted_ext, stored_ext))
+                   for bit, name in table for sign in ("+", "-") if bool(new & bit) != bool(old & bit) and bool(new & bit) == (sign == "+")]
+        return ", ".join(changes)
+
+    def _features_write_allowed(self) -> bool:
+        if not self.canUseUtilityPanels:
+            self._log("FEATURES_BLOCKED not connected or not in active-check mode")
+            return False
+        if self._features_stored is None:      # unread boxes are empty: writing them would switch off what is on
+            self._log("FEATURES_BLOCKED read the functions of the board first")
+            self._query_texts["features"] = _("LBL_FEATURES_READ_FIRST")
+            self.changed.emit()
+            return False
+        return True
+
     @Property(str, notify=changed)
     def estopTimeoutText(self) -> str:
         return self._query_texts["estop_timeout"]
@@ -1903,8 +1955,7 @@ class TesterQtBridge(QObject):
         if self._features_supported_ext == 0:
             self.writeFeatures(mask)
             return
-        if not self.canUseUtilityPanels:
-            self._log("FEATURES_BLOCKED not connected or not in active-check mode")
+        if not self._features_write_allowed():
             return
         try:
             frame = extras.features_frame(int(mask), int(mask_ext) & self._features_supported_ext)
@@ -1919,8 +1970,7 @@ class TesterQtBridge(QObject):
     @Slot(int)
     def writeFeatures(self, mask: int) -> None:
         """QML asks for the usual confirmation first: this is a persistent setting of the board (it acts after the next power-up)."""
-        if not self.canUseUtilityPanels:
-            self._log("FEATURES_BLOCKED not connected or not in active-check mode")
+        if not self._features_write_allowed():
             return
         try:
             frame = extras.features_frame(int(mask))
@@ -2046,7 +2096,13 @@ class TesterQtBridge(QObject):
         def _worker() -> None:
             with self._io_lock:
                 try:
-                    self._queryResult.emit("thermal_view", ("ok", extras.read_thermal_image(transport.send_frame, transport.read_frame)))
+                    transport.send_frame(CAN_ID_MLX_VARIANT_RESP, b"")     # the small sensor has another size
+                    answer = self._read_one(transport, CAN_ID_MLX_VARIANT_RESP, 0.5)
+                    variant = {1: "90640", 2: "90641", 3: "90642"}.get(answer[0]) if answer else "90640"   # no answer: older firmware
+                    if variant is None:
+                        raise ValueError("no thermal sensor is configured on the board")
+                    frame = extras.read_thermal_image(transport.send_frame, transport.read_frame, variant=variant)
+                    self._queryResult.emit("thermal_view", ("ok", frame))
                 except Exception as exc:
                     self._queryResult.emit("thermal_view", ("fail", str(exc)))
 
@@ -2537,6 +2593,7 @@ class TesterQtBridge(QObject):
                 text = _("LBL_FEATURES_NO_RESPONSE")
             else:
                 self._features_supported_ext = int(result.get("supported_ext", 0))
+                self._features_stored = (int(result["stored"]), int(result.get("stored_ext", 0)))
                 text = _("LBL_FEATURES_TEXT", stored=extras.features_text(result["stored"], result.get("stored_ext", 0)),
                          running=extras.features_text(result["running"], result.get("running_ext", 0)),
                          supported=extras.features_text(result["supported"], result.get("supported_ext", 0)))
@@ -2572,6 +2629,7 @@ class TesterQtBridge(QObject):
             else:
                 label_key = extras.PID_STATE_KEYS.get(result["state_name"])
                 state = _(label_key) if label_key else result["state_name"]
+                self._pid_gains = [f"{result[name]:g}" for name in ("kp", "ki", "kd")]
                 text = _("LBL_PID_TEXT", kp=f"{result['kp']:g}", ki=f"{result['ki']:g}", kd=f"{result['kd']:g}", state=state, duty=result["duty_percent"])
             self._log(f"HEATER_PID {result}")
         elif key == "thermal_view":
@@ -2764,7 +2822,11 @@ class TesterQtBridge(QObject):
         transport = self._transport
         if transport is None:
             return
-        transport.send_frame(can_id, data)
+        try:
+            transport.send_frame(can_id, data)
+        except Exception as exc:
+            self._log(f"QUERY_FAILED key=custom_frame error={exc}")
+            return
         self._log(f"CUSTOM_FRAME_SENT can_id=0x{can_id:03X} data={data.hex(' ') if data else '(empty)'}")
 
     @Slot(bool, str, str, str)
@@ -2790,37 +2852,27 @@ class TesterQtBridge(QObject):
             return
         interval_ms = self._bounded_int(interval_text, 10, 10000) or 100
         self._custom_periodic_active = True
-        self._custom_periodic_last_ok = True
+        self._custom_periodic_frame = (can_id, data)
         data_str = data.hex(' ') if data else '(empty)'
         self._log(f"CUSTOM_FRAME_PERIODIC_STARTED interval_ms={interval_ms} can_id=0x{can_id:03X} data={data_str}")
         self.changed.emit()
 
-    @Slot(str, str)
-    def sendCustomFramePeriodicTick(self, can_id_hex: str, data_hex: str) -> None:
-        """Called every interval by the QML Timer (customFrameTimer in
-        TesterDeck.qml) while 'Repeat every' is checked - re-parses the
-        fields on every tick, so a live-edited value takes effect without
-        needing to stop/restart. Deliberately silent on an ordinary
-        successful send (unlike sendCustomFrame's manual button) - only
-        logs once on the transition into/out of a parse failure, or the
-        activity log (last 14 entries) would show nothing but this at
-        any interval faster than a few seconds."""
-        if not self.canUseUtilityPanels:
+    @Slot()
+    def sendCustomFramePeriodicTick(self) -> None:
+        """Called every interval by the QML Timer (customFrameTimer in TesterDeck.qml) while 'Repeat every' is checked. It repeats the frame
+        that was confirmed when the box was ticked, never what is being typed: a change is applied by ticking the box again. Silent on a
+        successful send; a failed send ends the repetition and says so."""
+        if not self.canUseUtilityPanels or not self._custom_periodic_active or self._custom_periodic_frame is None:
             return
-        try:
-            can_id, data = self._parse_custom_frame(can_id_hex, data_hex)
-        except ValueError as exc:
-            if self._custom_periodic_last_ok:
-                self._custom_periodic_last_ok = False
-                self._log(f"CUSTOM_FRAME_PERIODIC_SKIPPING {exc}")
-            return
-        if not self._custom_periodic_last_ok:
-            self._custom_periodic_last_ok = True
-            self._log("CUSTOM_FRAME_PERIODIC_RESUMING")
         transport = self._transport
         if transport is None:
             return
-        transport.send_frame(can_id, data)
+        try:
+            transport.send_frame(*self._custom_periodic_frame)
+        except Exception as exc:
+            self._custom_periodic_active = False
+            self._log(f"QUERY_FAILED key=custom_frame error={exc}")
+            self.changed.emit()
 
     @staticmethod
     def _bounded_int(value: str, minimum: int, maximum: int) -> int | None:

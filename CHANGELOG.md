@@ -4,6 +4,28 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **STOP ALL is in sight:** the button is in the header bar, which does not scroll, and F12 stops everything from anywhere in the window, a question on top included.
+
+- **The repeated hand written frame is the one that was confirmed:** what is typed afterwards is not sent, and a send that fails ends the repetition and is said.
+
+- **The thermal view asks which sensor is fitted** before it reads it.
+
+- **The optional functions are read before they are written,** and disconnecting forgets what the board had said.
+
+- **The packaged program ships the test plans,** and they are listed together with your own.
+
+- **Building no longer empties the output folder:** only the files the build itself makes are replaced.
+
+- **A damaged settings file is kept:** a copy is put aside, the log says so, and it is not overwritten.
+
+- **The documentation matches the program:** the confirmation when the power of a tool that is on changes (10 % by default, up or down), the session export (there is no automatic session log) and where STOP ALL is.
+
+### Changed
+
+- **Level of evidence: tried on a bench.** The README, the project manifest and the list of limitations say so.
+
 ## [0.6.8] - Safe STOP ALL, refused adapters and data kept across updates
 
 ### Fixed

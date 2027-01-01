@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Language-Python-3776AB.svg" alt="Python">
   <img src="https://img.shields.io/badge/UI-Qt%20Quick-38d4e6.svg" alt="Qt Quick">
-  <img src="https://img.shields.io/badge/Tests-1491-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1501-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Protocol-CAN-yellow.svg" alt="CAN">
 </p>
 
@@ -45,10 +45,10 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versão | `0.6.8` |
 | Maturidade | Funcional |
-| Testes | 1491 (`python -m pytest -q`) |
+| Testes | 1501 (`python -m pytest -q`) |
 | Tecnologia | Python / PySide6 / Qt Quick / live CAN bus diagnostics |
 | Destino | O PC de quem o usa |
-| Em hardware real | Só simulado: testado com emuladores, dublês de teste ou simuladores; não há registo de execução em hardware real para esta versão |
+| Em hardware real | Testado em bancada com uma placa real por USB-CAN; as alterações feitas depois só foram testadas com dublês ou um simulador |
 
 **Ir para:** [Visão geral](#-visão-geral) · [Arquitetura](#-arquitetura) · [Funcionalidades](#-funcionalidades) · [Segurança](#-segurança-e-proteção) · [Interfaces](#-interfaces) · [Início rápido](#-início-rápido) · [Testes](#-testes) · [Estrutura](#-estrutura-do-repositório) · [Relacionados](#-projetos-relacionados)
 
@@ -59,10 +59,10 @@ GPL-3.0-or-later - see LICENSE
 
 | Parte | Estado | O que o repositório consegue demonstrar |
 | --- | :---: | --- |
-| Software | 🟡 | Funciona num PC e contra o simulador; nunca foi usado com uma placa real. |
-| Interface | 🟡 | A janela funciona e é verificada contra uma placa simulada; não foi experimentada com um adaptador real. |
+| Software | 🟡 | Funciona num PC e contra o simulador; testado em bancada com uma placa real. |
+| Interface | 🟡 | A janela funciona; testada em bancada com um adaptador e uma placa reais, as últimas alterações apenas contra uma simulada. |
 | Testes | 🟢 | A bateria de testes passa na CI em cada envio. |
-| Hardware real | 🟠 | Ainda não correu numa placa real: o ensaio de bancada continua pendente. |
+| Hardware real | 🟡 | Testado em bancada com uma placa real; não está em uso diário e as últimas alterações não foram repetidas nela. |
 | Idiomas e acessibilidade | 🟡 | A interface e a sua ajuda estão em oito idiomas; a utilização com teclado e leitor de ecrã não foi testada |
 | Documentação | 🟡 | README em oito línguas e documentos de referência; as traduções não foram revistas por falantes nativos. |
 
@@ -219,8 +219,8 @@ Cada um dos 25 perfis tem o seu próprio painel, construído diretamente a parti
 
 **Notas de conforto (comodidades de software, não funções de segurança).**
 
-- **PARAR TODAS AS SAÍDAS** (em ambas as janelas, disponível com a ligação feita e as verificações ativas armadas) envia todos os comandos de desligar conhecidos - aquecedores, laser, berbequim, lâmpada UV, ventoinha de camada, libertação do eletroíman, motores de passo simples e crimpadora - seja qual for a ferramenta instalada, e interrompe todos os reenvios periódicos. A ventoinha do hotend fica ligada de propósito, porque o bico pode ainda estar quente. É um comando de software enviado pelo barramento CAN, não uma paragem de emergência: não pode atuar se o barramento, o adaptador, o PC ou a placa falharem.
-- Os impulsos de soldadura únicos, o impulso de pasta e a crimpagem pedem confirmação também na janela clássica, como o painel Qt Quick faz sempre.
+- **PARAR TODAS AS SAÍDAS** (na barra de topo e com F12, sempre que haja ligação e não esteja em modo de apenas escuta) envia todos os comandos de desligar conhecidos - aquecedores, laser, berbequim, lâmpada UV, ventoinha de camada, libertação do eletroíman, motores de passo simples e crimpadora - seja qual for a ferramenta instalada, e interrompe todos os reenvios periódicos. A ventoinha do hotend fica ligada de propósito, porque o bico pode ainda estar quente. É um comando de software enviado pelo barramento CAN, não uma paragem de emergência: não pode atuar se o barramento, o adaptador, o PC ou a placa falharem.
+- Os impulsos de soldadura únicos, o impulso de pasta e a crimpagem pedem confirmação antes do envio.
 - O berbequim e a lâmpada UV são reenviados periodicamente como o laser e os aquecedores. Enquanto o aquecedor da impressora 3D é mantido, o seu reenvio de 150 ms leva 0 passos de extrusor, que o firmware lê como ordem de paragem: um movimento do extrusor iniciado nesse estado é cancelado em 150 ms, pelo que deve mover o extrusor com o aquecedor desligado até o firmware oferecer um modo que o deixe em paz.
 - A porta e o débito são lembrados para a próxima sessão (`config.json`) e o painel Qt Quick tem o seu próprio seletor de débito. A **autodeteção** começa por apenas escutar a cada débito (nada é transmitido num barramento ativo) e só pergunta a cada débito quando o barramento está completamente silencioso.
 - O Monitor de barramento em bruto pode ser limitado a alguns IDs CAN (**Filtro de ID**) e às tramas cujos dados mudaram (**Só alterações**). Num barramento com várias cabeças de ferramenta (a extensão multinó) cada linha traz o seu nó (`N03`), `n3 n12` no filtro mantém só as tramas desses nós e um resumo por baixo da tabela dá as tramas por segundo e a parte do barramento de cada nó.
@@ -267,11 +267,7 @@ Nada disto foi experimentado numa placa real e nada é uma função de seguranç
 
 ## 🔌 Interfaces
 
-Tal como no flasher: um registo de sessão com marca temporal é escrito automaticamente
-em `logs/` (pode ser apagado com segurança), e **Exportar pacote de depuração**
-guarda um `.zip` com o registo atual apresentado no ecrã mais diagnósticos básicos do sistema
-(SO, versão do Python, transporte/porta/velocidade do barramento atuais, ferramenta
-detetada) para entregar a quem estiver a depurar um problema numa cabeça de ferramenta.
+O testador não escreve nenhum registo por si. **EXPORTAR SESSÃO (REGISTO COM HASH)** guarda em `logs/` um `.zip` com o registo de atividade, diagnósticos básicos do sistema (versão, Python, plataforma, porta, velocidade, ligação, ferramenta detetada) e um manifesto que identifica o registo pelo seu SHA-256. O registo de atividade também pode ser guardado como texto simples com **Guardar registos...**.
 
 ### 🤖 Sem janela: planos de teste
 
@@ -348,7 +344,7 @@ a descrição completa ficheiro a ficheiro.
 
 **Comandos repetidos**: um comando que o firmware descarta se não for renovado (um aquecedor, um berbequim, um laser, uma ventoinha) é repetido a cada 150 ms por predefinição, ou ao período da sua própria ferramenta. `"keepalive"` em `config.json` altera-o: `"interval_ms"` (um inteiro de 20 a 200) fixa um período para todos, e `"single_io_thread": true` repete-os todos a partir de um fio partilhado, uma trama de cada vez, em vez de um fio cada um (desligado por predefinição). Um valor fora desses limites mantém a predefinição.
 
-**Subir uma ferramenta ligada**: uma ferramenta cujo comando se repete (um aquecedor, um berbequim, o laser) toma o valor que foi confirmado ao ligá-la. Subi-la mais de 20 % acima desse valor pede nova confirmação (baixar nunca pede, e arrastar em passos pequenos não deixa passar o limite). `"power_guard"` em `config.json` altera isto: `"rise_percent"` (um inteiro de 0 a 500) define a percentagem e `"enabled": false` desliga a pergunta (ligada por omissão). Um valor fora desses limites mantém o valor por omissão.
+**Alterar a potência de uma ferramenta ligada**: uma ferramenta cujo comando se repete (um aquecedor, um berbequim, o laser) toma o valor que foi confirmado ao ligá-la. Alterá-la mais de 10 % desse valor, para cima ou para baixo, pede nova confirmação (desligar nunca pede, e arrastar em passos pequenos não deixa passar o limite). `"power_guard"` em `config.json` altera isto: `"rise_percent"` (um inteiro de 0 a 500) define a percentagem e `"enabled": false` desliga a pergunta (ligada por omissão). Um valor fora desses limites mantém o valor por omissão.
 
 **Um barramento que mistura velocidades**: uma cabeça a outra velocidade que a do barramento não se ouve, por isso não pode declarar a sua velocidade; o tester reconhece o barramento pelos seus sintomas e mostra um aviso: os contadores de erros ou um bus-off das cabeças que se ouvem (trama de saúde `0x1B8`), uma pesquisa a todas as velocidades que não encontra ninguém, ou uma cabeça que se sabe feita para 500 kbit/s. `"bus_health"` em `config.json` define os limiares: `"tec_warn"`, `"rec_warn"` e `"bus_off_warn"` (inteiros de 1 a 255; 96, 96 e 1 por omissão) e `"legacy_heads"` (os nomes ou números de série das cabeças feitas para 500 kbit/s). Um valor fora dos limites mantém o valor por omissão. Testado com barramentos simulados; nada correu num barramento real.
 
@@ -382,7 +378,7 @@ As versões dos programas URTC que funcionam em conjunto, e a versão do protoco
 
 ## 🧪 Testes
 
-O conjunto tem 1491 testes (`python -m pytest -q`; com Qt numa máquina sem ecrã, `QT_QPA_PLATFORM=offscreen`; os que precisam do PySide6 são ignorados sem ele): os codificadores e descodificadores de carga CAN de cada família de ferramentas, os transportes SLCAN e SocketCAN contra simulações, a sonda de identidade, o autoteste, os reenvios do cão de guarda, a verificação de saúde do barramento, os planos de teste e o modo sem janela, a exportação da sessão com o seu hash, os ficheiros de idioma e os painéis Qt Quick. Quatro scripts na raiz (`verify_qt_*.py`) comandam os painéis Qt Quick de ponta a ponta com um ciclo de eventos Qt real. A CI executa também `ruff check`, `python -m mypy` e `tools/ci_validate.py`. Nada disto correu contra uma placa real.
+O conjunto tem 1501 testes (`python -m pytest -q`; com Qt numa máquina sem ecrã, `QT_QPA_PLATFORM=offscreen`; os que precisam do PySide6 são ignorados sem ele): os codificadores e descodificadores de carga CAN de cada família de ferramentas, os transportes SLCAN e SocketCAN contra simulações, a sonda de identidade, o autoteste, os reenvios do cão de guarda, a verificação de saúde do barramento, os planos de teste e o modo sem janela, a exportação da sessão com o seu hash, os ficheiros de idioma e os painéis Qt Quick. Quatro scripts na raiz (`verify_qt_*.py`) comandam os painéis Qt Quick de ponta a ponta com um ciclo de eventos Qt real. A CI executa também `ruff check`, `python -m mypy` e `tools/ci_validate.py`. Nada disto correu contra uma placa real.
 
 ### Operação e ferramentas
 
@@ -452,7 +448,7 @@ A lista anotada de cada ficheiro de código, uma linha por ficheiro, está em [d
 
 O contrato de evidência deste tester - o que conta como aprovado, reprovado ou desconhecido, por que razão a ausência de evidência é sempre desconhecido e nunca aprovado, e por que razão não concede qualquer autoridade própria de gravação de firmware - está documentado em [docs/INTEGRATION_CONTRACT.md](docs/INTEGRATION_CONTRACT.md).
 
-- **Não testada com hardware real.** Cada peça - a camada de transporte, o tratamento dos IDs CAN e da disposição dos bytes, a temporização do reenvio do cão de guarda - foi verificada isoladamente (tramas simuladas e, quando relevante, um subprocesso real para a temporização), mas o ambiente que a construiu não tem acesso a USB. Trate uma primeira sessão real com a mesma cautela que o README do próprio flasher pede.
+- **Testada em bancada, não em uso diário.** A ferramenta foi testada em bancada com uma placa real; o que mudou desde então só está verificado isoladamente (tramas simuladas, uma placa simulada). Trate uma primeira sessão com o mesmo cuidado que o README do flasher pede.
 - **Um painel de ferramenta de cada vez, por conceção**, não é uma limitação atual a remover mais tarde - consulte a introdução acima para saber porquê.
 - **As cores globais dos LEDs são uma substituição direta**, não uma leitura em direto -
   não há telemetria do que os LEDs de estado/anel estão realmente

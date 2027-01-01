@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Language-Python-3776AB.svg" alt="Python">
   <img src="https://img.shields.io/badge/UI-Qt%20Quick-38d4e6.svg" alt="Qt Quick">
-  <img src="https://img.shields.io/badge/Tests-1491-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1501-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Protocol-CAN-yellow.svg" alt="CAN">
 </p>
 
@@ -45,10 +45,10 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.6.8` |
 | Maturity | Functional |
-| Tests | 1491 (`python -m pytest -q`) |
+| Tests | 1501 (`python -m pytest -q`) |
 | Stack | Python / PySide6 / Qt Quick / live CAN bus diagnostics |
 | Target | The PC of the person using it |
-| On real hardware | Simulated only: tested against emulators, fakes or simulators; no run on real hardware is recorded for this version |
+| On real hardware | Tried on a bench with a real board over USB-CAN; the changes made since then are tested only with fakes or a simulator |
 
 **Jump to:** [Overview](#-overview) · [Architecture](#-architecture) · [Features](#-features) · [Security](#-security--safety) · [Interfaces](#-interfaces) · [Quick start](#-quick-start) · [Testing](#-testing) · [Structure](#-repository-structure) · [Related](#-related-projects)
 
@@ -59,10 +59,10 @@ GPL-3.0-or-later - see LICENSE
 
 | Part | Status | What the repository can show |
 | --- | :---: | --- |
-| Software | 🟡 | Works on a PC and against the simulator; never run against a real board. |
-| Interface | 🟡 | The window runs and is checked against a simulated board; not tried with a real adapter. |
+| Software | 🟡 | Works on a PC and against the simulator; tried on a bench with a real board. |
+| Interface | 🟡 | The window runs; tried on a bench with a real adapter and board, the latest changes only against a simulated one. |
 | Tests | 🟢 | The test suite passes in the CI on every push. |
-| Real hardware | 🟠 | No run on a real board yet: the bench test is still pending. |
+| Real hardware | 🟡 | Tried on a bench with a real board; not in daily use, and the latest changes have not been repeated on it. |
 | Languages and accessibility | 🟡 | The interface and its help are in eight languages; keyboard and screen-reader use has not been tested |
 | Documentation | 🟡 | README in eight languages and reference documents; the translations were not reviewed by native speakers. |
 
@@ -321,8 +321,8 @@ stops. The hotend fan has no watchdog (a stall detector instead - see
 
 **Convenience notes (software conveniences, not safety functions).**
 
-- **STOP ALL OUTPUTS** (in both windows, available while connected with active checks armed) sends every known off command - the heaters, the laser, the drill, the UV lamp, the layer fan, the electromagnet release, the plain steppers and the crimper - whatever tool is fitted, and stops every refresh. The hotend fan is left running on purpose, because the nozzle may still be hot. This is a software command sent over the CAN bus, not an emergency stop: it cannot act if the bus, the adapter, the PC or the board fails.
-- The one-shot weld pulses, the paste pulse and the crimp ask for a confirmation in the classic window too, as the Qt Quick deck always does.
+- **STOP ALL OUTPUTS** (in the header bar, and with F12, whenever connected and not in listen-only mode) sends every known off command - the heaters, the laser, the drill, the UV lamp, the layer fan, the electromagnet release, the plain steppers and the crimper - whatever tool is fitted, and stops every refresh. The hotend fan is left running on purpose, because the nozzle may still be hot. This is a software command sent over the CAN bus, not an emergency stop: it cannot act if the bus, the adapter, the PC or the board fails.
+- The one-shot weld pulses, the paste pulse and the crimp ask for a confirmation before they are sent.
 - The drill and the UV lamp are refreshed like the laser and the heaters. While the 3D-printer heater is held, its 150 ms refresh carries 0 extruder steps, which the firmware reads as a stop order: an extruder move started in that state is cancelled within 150 ms, so move the extruder with the heater off until the firmware offers a mode that leaves the extruder alone.
 - The port and the bit rate are remembered for the next session (`config.json`) and the Qt Quick deck has its own bit rate selector. **Auto-detect** first only listens at each rate (nothing is transmitted on a live bus) and asks at each rate only when the bus is completely silent.
 - The Raw Bus Monitor can be limited to some CAN IDs (**ID filter**) and to frames whose data changed (**Only changes**). On a bus with several tool heads (the multinode extension) every row carries its node (`N03`), `n3 n12` in the filter keeps only the frames of those nodes, and a summary below the table gives the frames per second and the share of the bus of each node.
@@ -369,11 +369,7 @@ None of this has been tried on a real board, and none of it is a certified safet
 
 ## 🔌 Interfaces
 
-Same as the flasher: a timestamped session log is written automatically
-to `logs/` (safe to delete), and **Export Debug Bundle**
-saves a `.zip` with the current on-screen log plus basic system
-diagnostics (OS, Python version, current transport/port/bitrate, detected
-tool) for handing to whoever's debugging a tool head issue.
+The tester writes no log on its own. **EXPORT SESSION (LOG WITH HASH)** saves a `.zip` in `logs/` with the activity log, basic system diagnostics (version, Python, platform, port, bitrate, connection, detected tool) and a manifest that names the log by its SHA-256. The activity log can also be saved as plain text with **Save Logs...**.
 
 ### 🤖 Without a window: test plans
 
@@ -450,7 +446,7 @@ the full file-by-file breakdown.
 
 **Repeated commands**: a command the firmware drops again if it is not refreshed (a heater, a drill, a laser, a fan) is repeated every 150 ms by default, or at the period of its own tool. `"keepalive"` in `config.json` changes it: `"interval_ms"` (a whole number from 20 to 200) sets one period for all of them, and `"single_io_thread": true` repeats all of them from one shared thread, one frame at a time, instead of one thread each (off by default). A value outside those limits keeps the default.
 
-**Raising a tool that is on**: a tool whose command repeats (a heater, a drill, the laser) takes the value that was confirmed when it was switched on. Raising it by more than 20 % over that value asks for a confirmation again (lowering never asks, and a drag in small steps cannot creep past the limit). `"power_guard"` in `config.json` changes it: `"rise_percent"` (a whole number from 0 to 500) sets the percentage and `"enabled": false` turns the question off (on by default). A value outside those limits keeps the default.
+**Changing the power of a tool that is on**: a tool whose command repeats (a heater, a drill, the laser) takes the value that was confirmed when it was switched on. Moving it by more than 10 % of that value, up or down, asks for a confirmation again (switching off never asks, and a drag in small steps cannot creep past the limit). `"power_guard"` in `config.json` changes it: `"rise_percent"` (a whole number from 0 to 500) sets the percentage and `"enabled": false` turns the question off (on by default). A value outside those limits keeps the default.
 
 **A bus that mixes speeds**: a head at another speed than the bus cannot be heard, so it cannot state its speed; the tester recognises the bus by its symptoms and shows a warning: the error counters or a bus-off of the heads that are heard (health frame `0x1B8`), a search at every speed that finds nobody, or a head known to be built for 500 kbit/s. `"bus_health"` in `config.json` sets the thresholds: `"tec_warn"`, `"rec_warn"` and `"bus_off_warn"` (whole numbers from 1 to 255; 96, 96 and 1 by default) and `"legacy_heads"` (the names or serial numbers of the heads built for 500 kbit/s). A value outside the limits keeps the default. Tested with simulated buses; nothing has run on a real bus.
 
@@ -484,7 +480,7 @@ Which versions of the URTC programs work together, and which protocol version ea
 
 ## 🧪 Testing
 
-The suite has 1491 tests (`python -m pytest -q`; with Qt on a machine with no screen, `QT_QPA_PLATFORM=offscreen`; the ones that need PySide6 skip without it): the CAN payload encoders and decoders of every tool family, the SLCAN and SocketCAN transports against fakes, the identity probe, the self-test, the watchdog keepalives, the bus-health check, the test plans and the headless mode, the session export with its hash, the language files and the Qt Quick panels. Four scripts at the root (`verify_qt_*.py`) drive the Qt Quick panels end to end with a real Qt event loop. CI also runs `ruff check`, `python -m mypy` and `tools/ci_validate.py`. None of it has run against a real board.
+The suite has 1501 tests (`python -m pytest -q`; with Qt on a machine with no screen, `QT_QPA_PLATFORM=offscreen`; the ones that need PySide6 skip without it): the CAN payload encoders and decoders of every tool family, the SLCAN and SocketCAN transports against fakes, the identity probe, the self-test, the watchdog keepalives, the bus-health check, the test plans and the headless mode, the session export with its hash, the language files and the Qt Quick panels. Four scripts at the root (`verify_qt_*.py`) drive the Qt Quick panels end to end with a real Qt event loop. CI also runs `ruff check`, `python -m mypy` and `tools/ci_validate.py`. None of it has run against a real board.
 
 ### Operation and tools
 
@@ -557,12 +553,7 @@ absent evidence is always unknown rather than pass, and why it grants no
 firmware-flash authority of its own - is documented in
 [docs/INTEGRATION_CONTRACT.md](docs/INTEGRATION_CONTRACT.md).
 
-- **Not tested against real hardware.** Every piece here - the transport
-  layer, the CAN ID/byte-layout handling, the watchdog keepalive timing -
-  was checked in isolation (mocked frames, a real subprocess for timing
-  where relevant) but the environment that built this has no USB access.
-  Treat a first real session with the same caution the flasher's own
-  README asks for.
+- **Tried on a bench, not in daily use.** The tool was tried on a bench with a real board; what changed since then is checked in isolation (mocked frames, a simulated board). Treat a first session with the same caution the flasher's own README asks for.
 - **One tool panel at a time, by design**, not a current limitation to be
   removed later - see the intro above for why.
 - **Global LED colors are a straight override**, not a live readback -

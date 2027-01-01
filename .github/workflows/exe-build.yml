@@ -171,7 +171,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for folder in firmware language; do
+          for folder in firmware language plans; do
             if [ -d "$folder" ]; then mkdir -p "dist/$folder"; cp -r "$folder"/. "dist/$folder"/; fi
           done
           for file in README.md README_*.md LICENSE urtc_config.json.example; do

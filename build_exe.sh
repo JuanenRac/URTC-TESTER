@@ -75,9 +75,10 @@ echo
 
 echo "[3/6] Cleaning previous build..."
 # Clean slate before compiling: build/ holds PyInstaller's intermediate
-# artifacts, dist/ holds the previous output - removing both first means
-# nothing stale from an earlier build can survive into this one.
-rm -rf build dist
+# artifacts. Of dist/ only what this script writes goes: it also keeps
+# prepared releases.
+rm -rf build dist/language dist/plans
+rm -f dist/URTC_Tester
 echo "      Done."
 echo
 
@@ -149,6 +150,11 @@ if [ -d language ]; then
     mkdir -p dist/language
     cp -r language/. dist/language/
     echo "      Copied language/ into dist/language/"
+fi
+if [ -d plans ]; then
+    mkdir -p dist/plans
+    cp -r plans/. dist/plans/
+    echo "      Copied plans/ into dist/plans/"
 fi
 # README.md and LICENSE: read directly by the Help menu's Readme/License
 # entries (tester_config.base_dir - next to the executable, same

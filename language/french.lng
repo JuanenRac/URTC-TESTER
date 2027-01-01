@@ -442,6 +442,7 @@ LBL_ERROR_REASON_ESTOP=la trame d'arrêt d'urgence de la pile a mis la tête en 
 LBL_ERROR_REASON_ESTOP_SILENCE=le maître de l'arrêt d'urgence ne transmet plus
 LBL_FEATURES_TEXT=Enregistré : {stored}  |  En vigueur : {running}  |  Pris en charge : {supported}
 LBL_FEATURES_NO_RESPONSE=Pas de réponse (firmware sans ces fonctions)
+LBL_FEATURES_READ_FIRST=Lisez d'abord les fonctions de la carte : les cases montrent alors ce qui est activé
 QT_RACK_BENCH=Banc du rack (simulé, sans carte)
 LBL_SLOT=Emplacement
 LBL_TOOL_ID=Outil
@@ -730,6 +731,7 @@ LBL_PLAN_DANGEROUS_REFUSE=Le refuser
 QTLOG_PLAN_DANGEROUS_IDS=Choix pour les plans qui envoient un identifiant qui change la carte
 QTLOG_PLAN_DANGEROUS_IDS_NOT_SAVED=Impossible d'enregistrer le choix pour les identifiants dangereux
 QTLOG_PLAN_DANGEROUS_IDS_UNKNOWN=Le mot choisi pour les identifiants dangereux n'est pas connu du testeur
+QTLOG_CONFIG_DAMAGED=Le fichier des réglages est endommagé : il est conservé tel quel et rien n'est enregistré tant qu'il n'est pas réparé
 LBL_ESTOP_TIMEOUT=Silence du maître avant l'arrêt de la tête, en ms (0 = 100 ms par défaut, sinon de 40 à 500) :
 BTN_ESTOP_TIMEOUT_READ=Lire le silence du maître
 BTN_ESTOP_TIMEOUT_WRITE=Écrire le silence du maître

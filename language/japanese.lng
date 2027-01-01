@@ -441,6 +441,7 @@ LBL_ERROR_REASON_ESTOP=スタックの非常停止フレームによりヘッド
 LBL_ERROR_REASON_ESTOP_SILENCE=非常停止のマスターが沈黙しました
 LBL_FEATURES_TEXT=保存済み: {stored}  |  有効: {running}  |  対応: {supported}
 LBL_FEATURES_NO_RESPONSE=応答なし（この機能のないファームウェア）
+LBL_FEATURES_READ_FIRST=まず基板の機能を読み取ってください。チェックボックスに現在有効なものが表示されます
 QT_RACK_BENCH=ラック試験台（シミュレーション、ボード不要）
 LBL_SLOT=スロット
 LBL_TOOL_ID=ツール
@@ -729,6 +730,7 @@ LBL_PLAN_DANGEROUS_REFUSE=拒否する
 QTLOG_PLAN_DANGEROUS_IDS=基板を変える識別子を送るプランの選択
 QTLOG_PLAN_DANGEROUS_IDS_NOT_SAVED=危険な識別子の選択を保存できませんでした
 QTLOG_PLAN_DANGEROUS_IDS_UNKNOWN=危険な識別子に指定された語はテスターが認識できないものです
+QTLOG_CONFIG_DAMAGED=設定ファイルが破損しています。そのまま保持し、修復されるまで何も保存しません
 LBL_ESTOP_TIMEOUT=ヘッドが停止するまでのマスターの無通信時間（ms）（0 = 既定の100 ms、それ以外は40～500）：
 BTN_ESTOP_TIMEOUT_READ=マスターの無通信時間を読み取る
 BTN_ESTOP_TIMEOUT_WRITE=マスターの無通信時間を書き込む

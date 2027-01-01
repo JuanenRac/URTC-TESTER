@@ -56,10 +56,10 @@ def test_saving_merges_and_leaves_no_temporary_file(cfg):
     assert not os.path.exists(str(cfg) + ".tmp")
 
 
-def test_saving_over_a_broken_file_starts_again_from_the_updates(cfg):
+def test_saving_over_a_broken_file_is_refused_and_the_file_is_kept(cfg):
     cfg.write_bytes(b"{")
-    assert config.save_config({"a": 1}) is True
-    assert json.loads(cfg.read_text(encoding="utf-8")) == {"a": 1}
+    assert config.save_config({"a": 1}) is False
+    assert cfg.read_bytes() == b"{"
 
 
 def test_a_failed_write_reports_false_cleans_up_and_keeps_the_old_file(cfg, monkeypatch):

@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Langage-Python-3776AB.svg" alt="Python">
   <img src="https://img.shields.io/badge/UI-Qt%20Quick-38d4e6.svg" alt="Qt Quick">
-  <img src="https://img.shields.io/badge/Tests-1491-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-1501-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Protocole-CAN-yellow.svg" alt="CAN">
 </p>
 
@@ -45,10 +45,10 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.6.8` |
 | Maturité | Fonctionnel |
-| Tests | 1491 (`python -m pytest -q`) |
+| Tests | 1501 (`python -m pytest -q`) |
 | Technologie | Python / PySide6 / Qt Quick / live CAN bus diagnostics |
 | Cible | Le PC de la personne qui l'utilise |
-| Sur matériel réel | Simulé seulement : testé avec des émulateurs, des doubles de test ou des simulateurs ; aucune exécution sur du matériel réel n'est consignée pour cette version |
+| Sur matériel réel | Essayé au banc avec une vraie carte en USB-CAN ; les changements faits depuis ne sont testés qu'avec des doubles ou un simulateur |
 
 **Aller à :** [Présentation](#-présentation) · [Architecture](#-architecture) · [Fonctionnalités](#-fonctionnalités) · [Sécurité](#-sécurité-et-protection) · [Interfaces](#-interfaces) · [Démarrage rapide](#-démarrage-rapide) · [Tests](#-tests) · [Structure](#-structure-du-dépôt) · [Liés](#-projets-liés)
 
@@ -59,10 +59,10 @@ GPL-3.0-or-later - see LICENSE
 
 | Partie | État | Ce que le dépôt peut démontrer |
 | --- | :---: | --- |
-| Logiciel | 🟡 | Fonctionne sur un PC et face au simulateur ; jamais utilisé avec une vraie carte. |
-| Interface | 🟡 | La fenêtre fonctionne et est vérifiée face à une carte simulée ; non essayée avec un vrai adaptateur. |
+| Logiciel | 🟡 | Fonctionne sur un PC et face au simulateur ; essayé au banc avec une vraie carte. |
+| Interface | 🟡 | La fenêtre fonctionne ; essayée au banc avec un adaptateur et une carte réels, les derniers changements seulement face à une carte simulée. |
 | Tests | 🟢 | La suite de tests passe dans la CI à chaque push. |
-| Matériel réel | 🟠 | Pas encore d'essai sur une vraie carte : l'essai au banc reste à faire. |
+| Matériel réel | 🟡 | Essayé au banc avec une vraie carte ; pas en usage quotidien, et les derniers changements n'y ont pas été rejoués. |
 | Langues et accessibilité | 🟡 | L'interface et son aide sont en huit langues ; l'usage au clavier et avec un lecteur d'écran n'a pas été testé |
 | Documentation | 🟡 | README en huit langues et documents de référence ; les traductions n'ont pas été relues par des locuteurs natifs. |
 
@@ -225,8 +225,8 @@ partir de `docs/CANBUS.md` :
 
 **Notes de confort (commodités logicielles, pas des fonctions de sécurité).**
 
-- **ARRÊTER TOUTES LES SORTIES** (dans les deux fenêtres, disponible une fois connecté avec les vérifications actives armées) envoie toutes les commandes d'arrêt connues - chauffages, laser, perceuse, lampe UV, ventilateur de couche, relâchement de l'électroaimant, moteurs pas à pas simples et sertisseuse - quel que soit l'outil monté, et arrête tous les rafraîchissements. Le ventilateur du hotend est laissé en marche volontairement, car la buse peut être encore chaude. C'est une commande logicielle envoyée sur le bus CAN, pas un arrêt d'urgence : elle ne peut pas agir si le bus, l'adaptateur, le PC ou la carte tombe en panne.
-- Les impulsions de soudure ponctuelles, l'impulsion de pâte et le sertissage demandent aussi une confirmation dans la fenêtre classique, comme le fait toujours le tableau de commande Qt Quick.
+- **ARRÊTER TOUTES LES SORTIES** (dans la barre d'en-tête et avec F12, dès que l'on est connecté et hors du mode écoute seule) envoie toutes les commandes d'arrêt connues - chauffages, laser, perceuse, lampe UV, ventilateur de couche, relâchement de l'électroaimant, moteurs pas à pas simples et sertisseuse - quel que soit l'outil monté, et arrête tous les rafraîchissements. Le ventilateur du hotend est laissé en marche volontairement, car la buse peut être encore chaude. C'est une commande logicielle envoyée sur le bus CAN, pas un arrêt d'urgence : elle ne peut pas agir si le bus, l'adaptateur, le PC ou la carte tombe en panne.
+- Les impulsions de soudure ponctuelles, l'impulsion de pâte et le sertissage demandent une confirmation avant l'envoi.
 - La perceuse et la lampe UV sont rafraîchies comme le laser et les chauffages. Tant que le chauffage de l'imprimante 3D est maintenu, son rafraîchissement de 150 ms porte 0 pas d'extrudeur, que le firmware lit comme un ordre d'arrêt : un mouvement d'extrudeur lancé dans cet état est annulé en 150 ms, donc déplacez l'extrudeur chauffage éteint jusqu'à ce que le firmware offre un mode qui le laisse tranquille.
 - Le port et le débit sont mémorisés pour la prochaine session (`config.json`) et le tableau de commande Qt Quick a son propre sélecteur de débit. La **détection automatique** commence par écouter à chaque débit (rien n'est émis sur un bus actif) et n'interroge à chaque débit que si le bus est complètement silencieux.
 - Le Moniteur de bus brut peut être limité à certains ID CAN (**Filtre d'ID**) et aux trames dont les données ont changé (**Changements seulement**). Sur un bus avec plusieurs têtes d'outil (l'extension multinœud), chaque ligne porte son nœud (`N03`), `n3 n12` dans le filtre ne garde que les trames de ces nœuds, et un résumé sous le tableau donne les trames par seconde et la part du bus de chaque nœud.
@@ -275,12 +275,7 @@ Rien de tout cela n'a été essayé sur une vraie carte et rien n'est une foncti
 
 ## 🔌 Interfaces
 
-Comme le flasher : un journal de session horodaté est écrit
-automatiquement dans `logs/` (sûr à supprimer), et
-**Exporter le Paquet de Débogage** enregistre un `.zip` avec le journal
-actuel à l'écran plus des diagnostics système de base (OS, version
-Python, transport/port/débit binaire actuel, outil détecté) pour
-remettre à quiconque déboguant un problème de tête d'outil.
+Le testeur n'écrit aucun journal de lui-même. **EXPORTER LA SESSION (JOURNAL AVEC EMPREINTE)** enregistre dans `logs/` un `.zip` avec le journal d'activité, des diagnostics système de base (version, Python, plateforme, port, débit, connexion, outil détecté) et un manifeste qui désigne le journal par son SHA-256. Le journal d'activité peut aussi être enregistré en texte brut avec **Enregistrer les journaux...**.
 
 ### 🤖 Sans fenêtre : plans de test
 
@@ -355,7 +350,7 @@ Le tester est organisé en modules par responsabilité, purement pour la lisibil
 
 **Commandes répétées** : une commande que le firmware abandonne si elle n'est pas rafraîchie (un chauffage, une perceuse, un laser, un ventilateur) est répétée toutes les 150 ms par défaut, ou à la période de son outil. `"keepalive"` dans `config.json` la modifie : `"interval_ms"` (un entier de 20 à 200) fixe une période pour toutes, et `"single_io_thread": true` les répète toutes depuis un fil partagé, une trame à la fois, au lieu d'un fil chacune (désactivé par défaut). Une valeur hors de ces limites garde la valeur par défaut.
 
-**Augmenter un outil allumé** : un outil dont la commande se répète (un chauffage, une perceuse, le laser) prend la valeur confirmée à son allumage. Le monter de plus de 20 % au-dessus de cette valeur demande une nouvelle confirmation (baisser ne demande jamais, et un glissement par petits pas ne permet pas de dépasser la limite). `"power_guard"` dans `config.json` le modifie : `"rise_percent"` (un entier de 0 à 500) fixe le pourcentage et `"enabled": false` supprime la question (activée par défaut). Une valeur hors de ces limites garde la valeur par défaut.
+**Changer la puissance d'un outil allumé** : un outil dont la commande se répète (un chauffage, une perceuse, le laser) prend la valeur confirmée à son allumage. La modifier de plus de 10 % de cette valeur, à la hausse comme à la baisse, demande une nouvelle confirmation (éteindre ne demande jamais, et un glissement par petits pas ne permet pas de dépasser la limite). `"power_guard"` dans `config.json` le modifie : `"rise_percent"` (un entier de 0 à 500) fixe le pourcentage et `"enabled": false` supprime la question (activée par défaut). Une valeur hors de ces limites garde la valeur par défaut.
 
 **Un bus qui mélange les vitesses** : une tête à une autre vitesse que le bus ne s'entend pas, elle ne peut donc pas déclarer sa vitesse ; le tester reconnaît le bus à ses symptômes et affiche un avertissement : les compteurs d'erreurs ou un bus-off des têtes que l'on entend (trame de santé `0x1B8`), une recherche à toutes les vitesses qui ne trouve personne, ou une tête connue pour être prévue pour 500 kbit/s. `"bus_health"` dans `config.json` fixe les seuils : `"tec_warn"`, `"rec_warn"` et `"bus_off_warn"` (entiers de 1 à 255 ; 96, 96 et 1 par défaut) et `"legacy_heads"` (les noms ou numéros de série des têtes prévues pour 500 kbit/s). Une valeur hors des limites garde la valeur par défaut. Testé avec des bus simulés ; rien n'a tourné sur un vrai bus.
 
@@ -391,7 +386,7 @@ Les versions des programmes URTC qui fonctionnent ensemble, et la version du pro
 
 ## 🧪 Tests
 
-La suite compte 1491 tests (`python -m pytest -q` ; avec Qt sur une machine sans écran, `QT_QPA_PLATFORM=offscreen` ; ceux qui ont besoin de PySide6 sont ignorés sans lui) : les encodeurs et décodeurs de charge CAN de chaque famille d'outils, les transports SLCAN et SocketCAN face à des faux, la sonde d'identité, l'autotest, les renvois de surveillance, le contrôle de santé du bus, les plans de test et le mode sans fenêtre, l'export de session avec son hachage, les fichiers de langue et les panneaux Qt Quick. Quatre scripts à la racine (`verify_qt_*.py`) pilotent les panneaux Qt Quick de bout en bout avec une vraie boucle d'événements Qt. La CI exécute aussi `ruff check`, `python -m mypy` et `tools/ci_validate.py`. Rien de tout cela n'a tourné contre une vraie carte.
+La suite compte 1501 tests (`python -m pytest -q` ; avec Qt sur une machine sans écran, `QT_QPA_PLATFORM=offscreen` ; ceux qui ont besoin de PySide6 sont ignorés sans lui) : les encodeurs et décodeurs de charge CAN de chaque famille d'outils, les transports SLCAN et SocketCAN face à des faux, la sonde d'identité, l'autotest, les renvois de surveillance, le contrôle de santé du bus, les plans de test et le mode sans fenêtre, l'export de session avec son hachage, les fichiers de langue et les panneaux Qt Quick. Quatre scripts à la racine (`verify_qt_*.py`) pilotent les panneaux Qt Quick de bout en bout avec une vraie boucle d'événements Qt. La CI exécute aussi `ruff check`, `python -m mypy` et `tools/ci_validate.py`. Rien de tout cela n'a tourné contre une vraie carte.
 
 ### Exploitation et outils
 
@@ -462,7 +457,7 @@ La liste annotée de chaque fichier source, une ligne par fichier, est dans [doc
 
 Le contrat de preuve du tester - ce qui compte comme réussi, échoué ou indéterminé, pourquoi l'absence de preuve est toujours indéterminée et jamais réussie, et pourquoi il n'accorde par lui-même aucune autorisation de flashage de firmware - est documenté dans [docs/INTEGRATION_CONTRACT.md](docs/INTEGRATION_CONTRACT.md).
 
-- **Non testé contre du matériel réel.** Chaque élément - la couche de transport, la gestion des ID CAN et de la disposition des octets, la synchronisation du renvoi périodique (keepalive) du watchdog - a été vérifié isolément (trames simulées et, quand c'est pertinent, un vrai sous-processus pour la synchronisation), mais l'environnement qui l'a construit n'a pas d'accès USB. Traitez une première session réelle avec la même prudence que demande le README du flasher.
+- **Essayé au banc, pas en usage quotidien.** L'outil a été essayé au banc avec une vraie carte ; ce qui a changé depuis n'est vérifié qu'en isolation (trames simulées, carte simulée). Abordez une première séance avec la prudence que demande le README du flasher.
 - **Un panneau d'outil à la fois, par conception**, et non une limitation actuelle à supprimer plus tard - voir l'introduction ci-dessus pour la raison.
 - **Les couleurs globales des LED sont un remplacement direct**, pas une relecture en direct - il n'y a pas de télémétrie de ce que les LED d'état et de l'anneau affichent réellement, seulement de ce qui a été commandé en dernier.
 - **L'image thermique de l'Inspection thermique est obtenue à la demande, pas en flux direct.** Lire une image complète signifie demander les 48 morceaux l'un après l'autre via CAN (dans le pire des cas, à la résolution du MLX90640/MLX90642) ; cela peut prendre plusieurs secondes, et le protocole CAN du tester n'a aucun mode d'envoi continu pour l'accélérer.
